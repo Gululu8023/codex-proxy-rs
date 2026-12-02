@@ -5,6 +5,9 @@ use gateway_admin::ports::prompt_guard::GuardIncident;
 use gateway_core::engine::prompt_guard::{UpstreamPolicyAssessment, upstream_policy_code};
 use serde::{Deserialize, Serialize};
 
+#[cfg(test)]
+mod tests;
+
 #[derive(Serialize, Deserialize)]
 pub(super) struct Feedback {
     protocol: String,
@@ -12,7 +15,7 @@ pub(super) struct Feedback {
     fingerprint: String,
     pub(super) lock_scopes: Vec<String>,
     // 仅活在当前请求内，不实现 Debug；收到拒绝后才脱敏，禁止直接入库。
-    current_text: Option<String>,
+    current_blocks: Option<Vec<String>>,
     learning_enabled: bool,
     lock_hours: Option<u32>,
 }
@@ -54,7 +57,7 @@ impl HostPromptGuard {
         let replay = if text.is_empty() {
             digest(&[operation.protocol(), &body.to_string()])
         } else {
-            fingerprint.clone()
+            fingerprint
         };
         let mut scopes = vec![format!("prompt:{replay}")];
         let session = match operation {
@@ -85,10 +88,16 @@ impl HostPromptGuard {
             fingerprint: if text.is_empty() {
                 format!("insufficient:{}", operation.protocol())
             } else {
-                fingerprint
+                // 拼接相同、分块不同的请求不能共用学习证据；重放锁继续沿用文本指纹。
+                digest(&[
+                    "blocks-v1",
+                    operation.protocol(),
+                    &serde_json::to_string(&original).expect("text blocks"),
+                ])
             },
             lock_scopes: scopes,
-            current_text: (config.learning_enabled && !text.is_empty()).then_some(text),
+            current_blocks: (config.learning_enabled && !text.is_empty())
+                .then(|| original.into_iter().map(str::to_owned).collect()),
             learning_enabled: config.learning_enabled,
             lock_hours: (config.conversation_lock_enabled && config.mode == "enforce")
                 .then_some(config.conversation_lock_ttl_hours),
@@ -132,27 +141,24 @@ impl HostPromptGuard {
         } else {
             "disabled"
         };
-        if let Some(text) = feedback.current_text {
+        if let Some(blocks) = feedback.current_blocks {
             quality = "unavailable";
             // 只有拒绝样本进入映射空间；先完整脱敏再裁剪。为锁定元数据预留写入预算。
             let redacted = tokio::time::timeout(Duration::from_millis(500), async {
                 self.veil
                     .session(gateway_veil::Scope::Review(context.request_id))
                     .map_err(|_| ())?
-                    .redact(json!({"text":text}))
+                    .redact(json!({"blocks":blocks}))
                     .await
                     .map_err(|_| ())
             })
             .await;
             if let Ok(Ok(value)) = redacted
-                && let Some(text) = value["text"].as_str()
+                && let Ok(blocks) = serde_json::from_value::<Vec<String>>(value["blocks"].clone())
             {
-                quality = if text.chars().count() > 8192 {
-                    "truncated"
-                } else {
-                    "complete"
-                };
-                evidence = Some(text.chars().take(8192).collect());
+                let (blocks, complete) = limit_evidence(blocks);
+                quality = if complete { "complete" } else { "truncated" };
+                evidence = Some(blocks);
             }
         }
         let incident = GuardIncident {
@@ -192,4 +198,28 @@ impl HostPromptGuard {
             lock_applied: recorded && lock_hours.is_some(),
         });
     }
+}
+
+fn limit_evidence(blocks: Vec<String>) -> (Vec<String>, bool) {
+    // 预览中的换行也占用预算；截断保留块结构，但截断证据不能自动学习。
+    let complete = blocks
+        .iter()
+        .map(|text| text.chars().count())
+        .sum::<usize>()
+        + blocks.len().saturating_sub(1)
+        <= 8192;
+    let mut remaining = 8192usize;
+    let mut limited = Vec::new();
+    for text in blocks {
+        if !limited.is_empty() {
+            if remaining == 0 {
+                break;
+            }
+            remaining -= 1;
+        }
+        let text: String = text.chars().take(remaining).collect();
+        remaining -= text.chars().count();
+        limited.push(text);
+    }
+    (limited, complete)
 }

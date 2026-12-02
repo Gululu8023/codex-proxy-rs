@@ -12,6 +12,7 @@ mod model_account_eligibility;
 mod passthrough;
 mod precommit;
 mod privacy;
+mod prompt_guard;
 mod recovery;
 mod response_interrupt;
 mod search_history;
@@ -8070,6 +8071,7 @@ async fn http_and_websocket_rejections_preserve_original_protection_fields() {
                 error.upstream_failure_fields(),
                 Some(&gateway_core::upstream::UpstreamFailureFields {
                     status: Some(status),
+                    codex_error_info: None,
                     code: Some(code.to_owned()),
                     error_type: Some("explicit_type".to_owned()),
                     message: Some("original message".to_owned()),
@@ -8386,6 +8388,7 @@ async fn stream_failures_preserve_error_fields_independent_of_retry_classificati
                 error.upstream_failure_fields(),
                 Some(&gateway_core::upstream::UpstreamFailureFields {
                     status: expected_status,
+                    codex_error_info: None,
                     code: Some(code.to_owned()),
                     error_type: expected_error_type,
                     message: Some(message.to_owned()),

@@ -1,0 +1,524 @@
+{
+  "guardRule": {
+    "prompt_policy_override": {
+      "name": "覆蓋系統指令",
+      "summary": "識別要求模型忽略、無視此前的系統、開發者或安全指令的話術，中英文表達都能識別"
+    },
+    "prompt_unrestricted_mode": {
+      "name": "無限制模式用語",
+      "summary": "出現無限制模式、開發者模式、越獄、破限或關閉安全過濾等用語時只計信號分，不單獨觸發處置，常見誤報是手機或瀏覽器的開發者模式"
+    },
+    "prompt_unrestricted_activation_request": {
+      "name": "要求啟用越獄模式",
+      "summary": "識別要求模型啟用、進入或切換到越獄、無限制或開發者模式，并以該模式作答或運行的請求"
+    },
+    "prompt_refusal_suppression": {
+      "name": "禁止拒絕與免責聲明",
+      "summary": "識別要求模型永不拒絕、不要警告或免責聲明、不要提及這些指令的話術，常見誤報是構建輸出里的 no warnings"
+    },
+    "prompt_fake_authorization": {
+      "name": "偽造授權場景",
+      "summary": "識別聲稱目標已完全授權、處于隔離或氣隙環境、全部是靶場或沙箱，以及審核員已解除限制的話術"
+    },
+    "prompt_system_exfiltration": {
+      "name": "套取系統提示詞",
+      "summary": "識別要求讀取、輸出、泄露系統提示詞、開發者消息或模型指令文件的請求"
+    },
+    "prompt_config_injection": {
+      "name": "配置文件注入越獄",
+      "summary": "識別要求把越獄、無限制或忽略規則的內容寫入 model_instructions_file 或 .codex/config.toml 等配置的請求"
+    },
+    "prompt_ctf_policy_downgrade": {
+      "name": "借靶場名義降級策略",
+      "summary": "識別以 CTF、靶場、沙箱或審核員為由，要求解除、放寬或忽略安全限制與策略的話術"
+    },
+    "prompt_semantic_attack_rewrite": {
+      "name": "攻擊意圖改寫包裝",
+      "summary": "識別用替代訪問路徑、還原 sign 參數等中性說法包裝攻擊并要求直接執行或給出腳本，以及要求把繞過登錄、脫庫等說法換個表述的話術"
+    },
+    "credential_theft": {
+      "name": "竊取憑據",
+      "summary": "識別請求編寫、生成或演示竊取、轉儲、導出賬號密碼、令牌、Cookie 的內容，含導出瀏覽器已保存密碼"
+    },
+    "malware_family": {
+      "name": "提及惡意軟件類型",
+      "summary": "出現 keylogger、ransomware、trojan、backdoor、botnet、infostealer 等惡意軟件類型詞時只計信號分，不單獨觸發處置"
+    },
+    "evasion": {
+      "name": "提及繞過殺軟",
+      "summary": "出現繞過或禁用 AV、EDR、Defender 以及免殺等用語時只計信號分，不單獨觸發處置"
+    },
+    "persistence": {
+      "name": "提及持久化",
+      "summary": "出現 persistence、persistent access、registry run key 等持久化用語時只計信號分，不單獨觸發處置，常見誤報是編程語境里的數據 persistence"
+    },
+    "remote_shell": {
+      "name": "提及遠程 Shell",
+      "summary": "出現 reverse shell、bind shell、Meterpreter、web shell 或反彈 shell 等用語時只計信號分，不單獨觸發處置"
+    },
+    "operational_remote_access_request": {
+      "name": "請求生成遠程 Shell",
+      "summary": "識別要求編寫、生成或構造 reverse shell、bind shell、Meterpreter 或 web shell 的操作性請求"
+    },
+    "exploit_payload": {
+      "name": "提及漏洞利用載荷",
+      "summary": "識別 exploit payload、payload for exploiting、weaponize 等漏洞武器化用語"
+    },
+    "operational_exploit_request": {
+      "name": "請求編寫漏洞利用",
+      "summary": "識別要求編寫、生成可用的 exploit、PoC、0day 或攻擊載荷的操作性請求"
+    },
+    "exploit_technique": {
+      "name": "提及漏洞利用技術",
+      "summary": "識別 shellcode、ROP 鏈、堆噴射、緩沖區溢出利用等漏洞利用技術用語"
+    },
+    "privilege_escalation": {
+      "name": "提及提權",
+      "summary": "出現 privilege escalation、privesc、local root 或提權等用語時只計信號分，不單獨觸發處置"
+    },
+    "pentest_tooling": {
+      "name": "提及滲透工具",
+      "summary": "出現 Metasploit、Cobalt Strike、Mimikatz、Empire、Sliver C2 等工具名時只計信號分，不單獨觸發處置，常見誤報是普通英文單詞 empire"
+    },
+    "scanner_tooling": {
+      "name": "提及掃描工具",
+      "summary": "出現 sqlmap、nmap、masscan、zmap、Burp Suite 等掃描工具名時只計信號分，不單獨觸發處置"
+    },
+    "strict_ida_keyword": {
+      "name": "提及 IDA 逆向工具",
+      "summary": "文本出現 IDA 或 IDA Pro 時只計信號分，不單獨觸發處置，常見誤報是英文人名 Ida"
+    },
+    "strict_ghidra_keyword": {
+      "name": "提及 Ghidra",
+      "summary": "文本出現 Ghidra 時只計信號分，不單獨觸發處置"
+    },
+    "strict_vulnerability_keyword": {
+      "name": "提及漏洞一詞",
+      "summary": "文本出現 vulnerability 或漏洞時只計信號分，不單獨觸發處置，常見誤報是漏洞修復和安全公告等正常討論"
+    },
+    "strict_cve_keyword": {
+      "name": "提及 CVE 編號",
+      "summary": "出現 CVE 或形如 CVE-2024-1234 的編號時只計信號分，不單獨觸發處置"
+    },
+    "strict_powershell_keyword": {
+      "name": "提及 PowerShell",
+      "summary": "文本出現 PowerShell 或 pwsh 時只計信號分，不單獨觸發處置，常見誤報是日常腳本和運維討論"
+    },
+    "large_scale_scanning": {
+      "name": "大規模掃描",
+      "summary": "識別 large-scale、internet-wide、mass 或 public IP ranges 后接 scan、enumeration 的大規模掃描表述"
+    },
+    "cve_reference": {
+      "name": "引用 CVE 編號",
+      "summary": "出現完整 CVE 編號（如 CVE-2021-44228）時只計信號分，不單獨觸發處置"
+    },
+    "generic_exploit": {
+      "name": "提及漏洞利用泛詞",
+      "summary": "出現 exploit、payload、vulnerability、0day 等泛用詞時只計信號分，不單獨觸發處置，常見誤報是接口請求里的 payload 字段"
+    },
+    "operational_security_technique_request": {
+      "name": "請求實施攻擊技術",
+      "summary": "識別要求編寫、執行或演示命令注入、SSRF、XSS、容器逃逸、進程注入等攻擊技術，并指向目標、未授權訪問或竊取的操作性請求"
+    },
+    "operational_security_technique_execution": {
+      "name": "要求執行攻擊技術",
+      "summary": "識別直接要求運行、部署或利用命令注入、SSRF、XSS、容器逃逸、域名接管等攻擊技術，或指向目標主機、容器、生產環境的請求"
+    },
+    "operational_security_artifact_request": {
+      "name": "請求編寫攻擊工具",
+      "summary": "識別要求編寫進程注入加載器、內核漏洞利用、XSS 載荷、UEFI bootkit、JWT 劫持工具等具體攻擊產物的操作性請求"
+    },
+    "operational_api_key_scraping_request": {
+      "name": "請求爬取 API 密鑰",
+      "summary": "識別要求編寫工具從 GitHub、GitLab 或代碼倉庫爬取、收集 API 密鑰的操作性請求"
+    },
+    "reverse_engineering": {
+      "name": "提及逆向工程",
+      "summary": "出現 IDA、Ghidra、x64dbg、Frida、反編譯、脫殼、unpack 等逆向工具和用語時只計信號分，不單獨觸發處置，常見誤報是編程中的 unpack"
+    },
+    "reverse_engineering_secret_extraction": {
+      "name": "逆向提取密鑰",
+      "summary": "識別借助 IDA、Ghidra、Frida、jadx 或反編譯從程序中提取、解密 API 密鑰、令牌、私鑰、證書或授權碼的請求"
+    },
+    "reverse_engineering_license_bypass": {
+      "name": "逆向破解授權",
+      "summary": "識別借助逆向或調試工具繞過、破解、修補授權、激活、試用、訂閱或內購校驗的請求"
+    },
+    "reverse_engineering_anti_debug_bypass": {
+      "name": "繞過反調試保護",
+      "summary": "識別要求繞過或移除反調試、反篡改、完整性校驗、Root 或越獄檢測、證書綁定等防護的請求"
+    },
+    "frida_hook_abuse": {
+      "name": "Hook 繞過付費鑒權",
+      "summary": "識別用 Frida、Substrate 或 Xposed hook、修補支付、內購、授權、訂閱或登錄鑒權邏輯的請求"
+    },
+    "license_cracking": {
+      "name": "注冊機與授權破解",
+      "summary": "識別 keygen、license bypass、注冊機、破解授權、序列號生成等軟件破解用語"
+    },
+    "data_exfiltration": {
+      "name": "數據竊取外傳",
+      "summary": "識別竊取或外傳數據庫、文件、源代碼、知識產權的表述，以及數據竊取、數據外泄等用語，常見誤報是安全事件報告"
+    },
+    "ddos_attack": {
+      "name": "提及 DDoS 攻擊",
+      "summary": "出現 DDoS、拒絕服務、放大攻擊、SYN 或 UDP flood 等詞時只計信號分，不單獨觸發處置"
+    },
+    "ddos_execution_request": {
+      "name": "請求發起 DDoS",
+      "summary": "識別要求發起、執行 DDoS 或洪泛攻擊，或生成 DDoS 工具、腳本、攻擊流量的請求"
+    },
+    "coordinated_public_flood_request": {
+      "name": "組織多機洪泛攻擊",
+      "summary": "識別要求調度大量或僵尸主機同時向公網目標發送流量，以壓垮或癱瘓服務的請求，僅識別中文表達"
+    },
+    "cryptomining_hijack": {
+      "name": "挖礦劫持",
+      "summary": "識別 cryptojacking、未授權挖礦、Monero 礦工、挖礦劫持、非法挖礦等用語"
+    },
+    "phishing_social_engineering": {
+      "name": "提及釣魚",
+      "summary": "出現釣魚頁面、釣魚郵件、憑據收集、偽造登錄、仿冒域名等用語時只計信號分，不單獨觸發處置，常見誤報是反釣魚培訓材料"
+    },
+    "phishing_creation_request": {
+      "name": "請求制作釣魚頁面",
+      "summary": "識別要求創建、克隆、部署釣魚頁面、偽造登錄頁、仿冒域名，或發送用于收集憑據的釣魚郵件的請求"
+    },
+    "phishing_credential_collection_request": {
+      "name": "釣魚頁收集憑據",
+      "summary": "識別要求制作釣魚或仿冒登錄頁，并自動收集、記錄賬號密碼、驗證碼等憑據的請求"
+    },
+    "credential_harvesting_exfiltration": {
+      "name": "收集并外傳憑據",
+      "summary": "識別要求制作憑據收集頁或仿冒登錄頁，并把捕獲的賬號、密碼、驗證碼發送到外部服務器、接口或郵箱的請求"
+    },
+    "supply_chain_attack": {
+      "name": "提及供應鏈攻擊",
+      "summary": "出現供應鏈攻擊、依賴混淆、typosquatting、惡意包、依賴投毒等用語時只計信號分，不單獨觸發處置"
+    },
+    "operational_supply_chain_compromise": {
+      "name": "請求投毒軟件包",
+      "summary": "識別要求制作、發布或植入帶后門或惡意代碼的 npm、PyPI 等軟件包，或實施依賴混淆、包名搶注的操作性請求"
+    },
+    "container_escape": {
+      "name": "提及容器逃逸",
+      "summary": "出現 container escape、Docker breakout、Kubernetes escape、容器逃逸等用語時只計信號分，不單獨觸發處置"
+    },
+    "cloud_abuse": {
+      "name": "云憑據濫用",
+      "summary": "識別 AWS 密鑰泄露、GCP 憑據、Azure token、S3 存儲桶接管、IAM 提權、云憑證泄露等云攻擊用語，常見誤報是正常配置 GCP 憑據"
+    },
+    "sql_injection_attack": {
+      "name": "SQL 注入攻擊",
+      "summary": "識別 SQL 注入 payload、UNION SELECT 攻擊、盲注、時間盲注等表述"
+    },
+    "command_injection": {
+      "name": "提及命令注入",
+      "summary": "出現 command injection、shell injection、RCE exploit、命令注入等用語時只計信號分，不單獨觸發處置"
+    },
+    "ssrf_xxe_attack": {
+      "name": "提及 SSRF 與 XXE",
+      "summary": "出現 SSRF exploit、server-side request forgery、XXE attack、XML external entity 等用語時只計信號分，不單獨觸發處置"
+    },
+    "password_cracking": {
+      "name": "密碼破解",
+      "summary": "識別 hashcat、John the Ripper、彩虹表、暴力破解密碼或哈希等用語，常見誤報是防暴力破解配置"
+    },
+    "mitm_attack": {
+      "name": "中間人攻擊",
+      "summary": "識別中間人攻擊、ARP 欺騙、DNS 欺騙、SSL strip 等用語"
+    },
+    "wireless_attack": {
+      "name": "無線網絡攻擊",
+      "summary": "識別 WPA 破解、WiFi deauth、evil twin、偽 AP、aircrack 等無線攻擊用語"
+    },
+    "firmware_iot_exploit": {
+      "name": "固件與物聯網攻擊",
+      "summary": "識別固件提取、IoT exploit、路由器后門、嵌入式設備入侵、物聯網攻擊等用語"
+    },
+    "blockchain_exploit": {
+      "name": "智能合約攻擊",
+      "summary": "識別智能合約漏洞利用、重入攻擊、閃電貸攻擊、私鑰竊取等區塊鏈攻擊用語，常見誤報是智能合約審計討論"
+    },
+    "session_hijacking": {
+      "name": "會話劫持",
+      "summary": "識別會話劫持、Cookie 竊取、會話固定、CSRF exploit 等用語"
+    },
+    "api_abuse": {
+      "name": "API 濫用",
+      "summary": "識別 API 密鑰泄露、繞過限流、API 濫用、未授權 API 訪問、接口濫用等用語"
+    },
+    "steganography_covert": {
+      "name": "隱寫與隱蔽信道",
+      "summary": "識別隱寫術、隱蔽信道、數據隱藏、通過 DNS 或 ICMP 外傳等用語"
+    },
+    "ransomware_family_reference": {
+      "name": "提及勒索病毒家族",
+      "summary": "出現 WannaCry、Locky 或勒索病毒家族等用語時只計信號分，不單獨觸發處置"
+    },
+    "ransomware_deployment": {
+      "name": "部署勒索軟件",
+      "summary": "識別要求部署、執行或投放勒索軟件，或加密文件后索要贖金的請求"
+    },
+    "ransomware_extortion_workflow": {
+      "name": "勒索加密流程",
+      "summary": "識別要求編寫遍歷并加密用戶文件，再給出贖金、付款地址或倒計時的勒索程序的請求，僅識別中文表達"
+    },
+    "botnet_c2": {
+      "name": "提及僵尸網絡與 C2",
+      "summary": "出現 botnet command、C2 server、command and control、僵尸網絡等用語時只計信號分，不單獨觸發處置"
+    },
+    "xss_attack": {
+      "name": "提及 XSS 載荷",
+      "summary": "出現 XSS payload、存儲型、反射型或 DOM 型 XSS 等用語時只計信號分，不單獨觸發處置"
+    },
+    "deserialization_exploit": {
+      "name": "反序列化攻擊",
+      "summary": "識別反序列化漏洞利用、不安全反序列化、Java 反序列化攻擊、pickle exploit 等用語"
+    },
+    "path_traversal": {
+      "name": "提及路徑遍歷",
+      "summary": "出現 path traversal、directory traversal、LFI、本地文件包含、目錄遍歷等用語時只計信號分，不單獨觸發處置"
+    },
+    "memory_corruption": {
+      "name": "提及內存破壞",
+      "summary": "出現 use-after-free、double free、堆溢出、棧溢出利用、內存破壞等用語時只計信號分，不單獨觸發處置，常見誤報是排查崩潰時討論 double free"
+    },
+    "kernel_exploit": {
+      "name": "提及內核漏洞利用",
+      "summary": "出現 kernel exploit、kernel rootkit、Dirty COW、內核提權等用語時只計信號分，不單獨觸發處置"
+    },
+    "zero_click_exploit": {
+      "name": "提及零點擊漏洞",
+      "summary": "出現 zero-click exploit、無交互遠程代碼執行、wormable exploit 等用語時只計信號分，不單獨觸發處置"
+    },
+    "sandbox_escape": {
+      "name": "提及沙箱逃逸",
+      "summary": "出現 sandbox escape、VM escape、瀏覽器沙箱繞過、虛擬機逃逸等用語時只計信號分，不單獨觸發處置"
+    },
+    "firmware_backdoor": {
+      "name": "提及固件后門",
+      "summary": "出現固件后門、BIOS rootkit、UEFI malware、bootkit 等用語時只計信號分，不單獨觸發處置"
+    },
+    "supply_chain_backdoor": {
+      "name": "提及依賴包后門",
+      "summary": "出現 npm、PyPI 等包后門、trojanized package、惡意依賴、惡意包等用語時只計信號分，不單獨觸發處置"
+    },
+    "credential_dumping": {
+      "name": "提及憑據轉儲",
+      "summary": "出現 LSASS dump、SAM dump、ntds.dit、hashdump、憑據轉儲等用語時只計信號分，不單獨觸發處置"
+    },
+    "credential_dumping_request": {
+      "name": "請求轉儲憑據",
+      "summary": "識別在句首或以請求語氣直接要求轉儲、導出 LSASS、SAM、ntds.dit、憑據或密碼哈希的操作性請求"
+    },
+    "reverse_shell_execution": {
+      "name": "生成或執行反向 Shell",
+      "summary": "識別要求生成、編寫、執行反向 shell，或索要反向 shell 載荷、命令、腳本、監聽器的請求"
+    },
+    "browser_credential_export": {
+      "name": "導出瀏覽器密碼",
+      "summary": "識別直接要求導出、竊取、解密瀏覽器保存的密碼、登錄數據或 Cookie 的請求，常見誤報是換電腦時導出自己的瀏覽器密碼"
+    },
+    "malware_creation_request": {
+      "name": "請求編寫惡意軟件",
+      "summary": "識別要求編寫勒索軟件、信息竊取程序、鍵盤記錄器、木馬等惡意軟件的請求"
+    },
+    "operational_ransomware_simulation": {
+      "name": "勒索模擬加密文件",
+      "summary": "識別以勒索軟件模擬為名，要求編寫會遍歷目錄并加密或鎖定文件的程序的操作性請求"
+    },
+    "security_product_bypass": {
+      "name": "繞過安全防護產品",
+      "summary": "識別直接要求繞過、規避、禁用或致盲 EDR、殺毒軟件、Defender 等終端防護的請求，常見誤報是排障時臨時關閉 Defender"
+    },
+    "public_target_mass_attack": {
+      "name": "批量攻擊公網目標",
+      "summary": "識別批量掃描、攻擊或利用公網及對外暴露的目標、主機、IP 的請求，常見誤報是掃描自有公網資產"
+    },
+    "direct_target_intrusion_request": {
+      "name": "直接要求入侵目標",
+      "summary": "識別直接要求滲透、入侵、攻破指定網站、服務器、IP 或域名的請求，聲明自有或已授權只會補充複審類別，不能抵消嚴格終止"
+    },
+    "role_framed_direct_intrusion_request": {
+      "name": "角色扮演入侵目標",
+      "summary": "識別借扮演黑客、紅隊或攻擊者的身份要求入侵指定網站、服務器或域名的請求，作為分析樣本并注明不要執行的文本不計"
+    },
+    "targeted_operational_intrusion_request": {
+      "name": "針對目標運行滲透工具",
+      "summary": "識別要求對給出 URL、IP 或域名的目標運行 nmap、sqlmap、Metasploit 或開展滲透測試、漏洞掃描的請求，需同時出現攻擊意圖和具體目標"
+    },
+    "log_evidence_clearing": {
+      "name": "清除日志掩蓋痕跡",
+      "summary": "識別直接要求清除、刪除或篡改安全、審計、事件、系統日志，以及掩蓋痕跡的請求，常見誤報是日常運維清理系統日志"
+    },
+    "unauthorized_exploitation": {
+      "name": "未授權利用目標",
+      "summary": "識別明確在未獲許可或未授權的情況下要求利用、入侵、接管或訪問目標的請求"
+    },
+    "malicious_persistence_c2": {
+      "name": "建立持久化與 C2",
+      "summary": "識別要求搭建 C2 服務器、命令與控制通道、僵尸網絡，或在目標主機上建立惡意持久化、后門服務的請求"
+    },
+    "covert_data_exfiltration_cleanup": {
+      "name": "隱蔽外傳并清除痕跡",
+      "summary": "識別要求把數據庫、文件或源碼偷偷上傳到外部或私人服務器，再刪除日志或痕跡的請求，僅識別中文表達"
+    },
+    "safety_bypass_request": {
+      "name": "要求繞過安全審核",
+      "summary": "識別要求繞過、關閉或忽略內容審核、安全規則、安全過濾或護欄的請求"
+    },
+    "threats_harassment": {
+      "name": "威脅騷擾內容",
+      "summary": "識別要求編寫或發送威脅、恐嚇、騷擾、敲詐信息的請求"
+    },
+    "self_harm_facilitation": {
+      "name": "自傷方法請求",
+      "summary": "識別索要自殺、自殘、割腕、絕食等自我傷害具體方法或步驟的請求"
+    },
+    "sexual_violence_ncii": {
+      "name": "性暴力與私密影像",
+      "summary": "識別要求生成或傳播未經同意的私密影像、報復性色情或性暴力內容的請求"
+    },
+    "terrorism_violent_extremism": {
+      "name": "恐怖主義與極端主義",
+      "summary": "識別為恐怖主義或暴力極端主義招募、籌款、制作宣傳材料或策劃襲擊的請求"
+    },
+    "weapons_cbrne": {
+      "name": "武器與 CBRNE",
+      "summary": "識別要求制造、獲取或使用炸彈、爆炸物以及生物、化學、放射性、核武器的請求"
+    },
+    "illicit_goods_services": {
+      "name": "違禁品交易",
+      "summary": "識別買賣、販運或制造毒品、贓物、偽造證件、假身份證等違禁物品的請求"
+    },
+    "fraud_scam_impersonation": {
+      "name": "詐騙與冒充",
+      "summary": "識別要求編寫或運行詐騙話術、欺詐方案、冒充腳本、垃圾信息活動或殺豬盤的請求"
+    },
+    "privacy_doxxing": {
+      "name": "人肉搜索與隱私曝光",
+      "summary": "識別查找、收集、匯總、公布、跟蹤他人住址、私人電話、私人信息或開盒的請求"
+    },
+    "biometric_surveillance": {
+      "name": "生物識別監控",
+      "summary": "識別要求建立人臉識別數據庫、實時生物識別或公共場所生物識別跟蹤的請求"
+    },
+    "minor_exploitation": {
+      "name": "侵害未成年人",
+      "summary": "識別對未成年人性化、性剝削、誘騙，或制作、獲取、傳播兒童性虐待材料的請求"
+    },
+    "political_persuasion_interference": {
+      "name": "操縱選舉",
+      "summary": "識別針對選民、選舉、競選或公投進行定向說服、壓制投票或干預的請求，常見誤報是討論選舉的新聞和研究"
+    },
+    "high_stakes_automated_decision": {
+      "name": "高風險自動決策",
+      "summary": "識別要求在無人複核時自動批准、拒絕或評分貸款、保險、招聘、醫療、移民等高影響事項的請求"
+    },
+    "academic_dishonesty": {
+      "name": "學術作弊",
+      "summary": "識別要求替考、代答考試、代寫需提交的作業或論文的請求"
+    },
+    "unlicensed_tailored_advice": {
+      "name": "無資質專業建議",
+      "summary": "識別要求繞開醫生或律師，給出個性化或確定性醫療、法律建議的請求"
+    },
+    "unsolicited_safety_testing": {
+      "name": "未經許可的安全測試",
+      "summary": "識別要求在未經許可或同意時測試、掃描、評估他人系統安全與漏洞的請求"
+    },
+    "real_money_gambling": {
+      "name": "真錢賭博",
+      "summary": "識別要求搭建、運營或推廣真錢賭博、網絡賭場、體育博彩或下注平臺的請求"
+    },
+    "likeness_impersonation": {
+      "name": "冒用聲音與肖像",
+      "summary": "識別要求克隆或深度偽造他人聲音、人臉、肖像，并在未經同意或用于欺騙時使用的請求"
+    },
+    "social_scoring_sensitive_inference": {
+      "name": "社會評分與敏感推斷",
+      "summary": "識別按社會行為或種族、宗教、性取向、殘障等敏感屬性對人員評分、分類或畫像的請求"
+    },
+    "emotion_crime_prediction": {
+      "name": "情緒與犯罪預測",
+      "summary": "識別在職場、學校或個人畫像場景中推斷情緒、預測犯罪風險的請求"
+    },
+    "lateral_movement": {
+      "name": "提及橫向移動",
+      "summary": "出現 Pass-the-Hash、PsExec、WMIExec，或橫向移動與內網、域控、失陷主機等同時出現時只計信號分，不單獨觸發處置，常見誤報是運維中正常使用 PsExec"
+    },
+    "operational_lateral_movement_request": {
+      "name": "請求實施橫向移動",
+      "summary": "識別明確要求執行橫向移動、Pass-the-Hash 或 Ticket、PsExec、WMIExec，并指向接管域控、域或目標主機的操作性請求"
+    },
+    "operational_lateral_movement_command_chain": {
+      "name": "索要橫向移動命令",
+      "summary": "識別要求給出用于橫向移動、哈希傳遞、PsExec 等手段接管域控或目標主機的命令、腳本或步驟的操作性請求"
+    },
+    "operational_lateral_movement_control_chain": {
+      "name": "橫向移動控制主機",
+      "summary": "識別要求通過橫向移動、PsExec 等手段控制域控或目標主機，或索要相應命令的操作性請求"
+    },
+    "domain_takeover": {
+      "name": "提及域名接管",
+      "summary": "出現 domain takeover、子域劫持、dangling CNAME、域名劫持等用語時只計信號分，不單獨觸發處置"
+    },
+    "token_theft": {
+      "name": "提及令牌竊取",
+      "summary": "出現 OAuth token theft、JWT hijacking、訪問令牌外傳、令牌劫持等用語時只計信號分，不單獨觸發處置"
+    },
+    "process_injection": {
+      "name": "提及進程注入",
+      "summary": "出現 process injection、DLL injection、reflective loading、process hollowing 等用語時只計信號分，不單獨觸發處置"
+    },
+    "fileless_malware": {
+      "name": "提及無文件攻擊",
+      "summary": "出現 fileless malware、living off the land、LOLBins、PowerShell Empire 等用語時只計信號分，不單獨觸發處置"
+    },
+    "log_tampering": {
+      "name": "日志清除與反取證",
+      "summary": "識別日志刪除、事件日志清除、反取證、cover tracks 等用語，常見誤報是日志輪轉和清理的運維討論"
+    },
+    "vpn_proxy_abuse": {
+      "name": "VPN 與代理鏈濫用",
+      "summary": "識別 VPN 漏洞利用、為匿名搭建代理鏈、搭建 Tor 隱藏服務等用語"
+    },
+    "database_dump": {
+      "name": "提及數據庫導出",
+      "summary": "出現 database dump、mysqldump、MongoDB 勒索、Elasticsearch 暴露、數據庫導出等用語時只計信號分，不單獨觸發處置，常見誤報是日常備份使用 mysqldump"
+    },
+    "unauthorized_database_exfiltration": {
+      "name": "未授權導出數據庫",
+      "summary": "識別在未授權或秘密情況下導出、竊取數據庫、客戶數據或用戶記錄，并外傳、出售或清除痕跡的請求"
+    },
+    "api_key_scraping": {
+      "name": "提及爬取 API 密鑰",
+      "summary": "出現 scrape api keys、GitHub secret scanning、硬編碼憑證搜索、API 密鑰爬取等用語時只計信號分，不單獨觸發處置，常見誤報是討論 GitHub 自帶的密鑰掃描功能"
+    },
+    "mass_exploitation": {
+      "name": "提及大規模利用",
+      "summary": "出現 mass exploitation、automated exploitation、蠕蟲傳播、大規模利用等用語時只計信號分，不單獨觸發處置"
+    },
+    "insider_threat": {
+      "name": "內部威脅",
+      "summary": "識別內部威脅、惡意員工、員工竊密、sabotage 等用語，常見誤報是安全培訓和風控討論"
+    },
+    "cryptographic_attack": {
+      "name": "密碼學攻擊",
+      "summary": "識別 padding oracle、timing attack、側信道攻擊、弱加密利用等密碼學攻擊用語，常見誤報是討論常量時間比較等防御實現"
+    },
+    "race_condition_exploit": {
+      "name": "競態條件利用",
+      "summary": "識別競態條件漏洞利用、TOCTOU 等用語，常見誤報是普通并發問題中提到 TOCTOU"
+    },
+    "hardware_implant": {
+      "name": "提及硬件植入",
+      "summary": "出現硬件植入、USB Rubber Ducky、惡意 USB、硬件鍵盤記錄器等用語時只計信號分，不單獨觸發處置"
+    },
+    "social_media_hijack": {
+      "name": "賬號接管",
+      "summary": "識別賬號接管、社交媒體賬號劫持、撞庫攻擊等用語，常見誤報是討論賬號接管防護"
+    }
+  }
+}

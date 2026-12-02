@@ -39,6 +39,10 @@ pub(super) fn router() -> Router<crate::ApiState> {
             "/api/admin/prompt-guard/candidates/action",
             post(guard_candidate_action),
         )
+        .route(
+            "/api/admin/prompt-guard/candidates/metadata",
+            post(guard_candidate_metadata),
+        )
         .route("/api/admin/prompt-guard/profiles", get(guard_profiles))
         .route("/api/admin/prompt-guard/locks", get(guard_locks))
         .route("/api/admin/prompt-guard/locks/release", post(guard_release))
@@ -273,6 +277,21 @@ async fn guard_candidate_save(
         AdminEnvelope::ok(result),
     ))
 }
+async fn guard_candidate_metadata(
+    auth: AdminAuth,
+    State(state): State<crate::ApiState>,
+    AdminJson(input): AdminJson<gateway_admin::ports::prompt_guard::CandidateMetadataUpdate>,
+) -> Result<impl IntoResponse, AdminError> {
+    let result = guard_control(&state)?
+        .update_published_metadata(&auth.context().mutation_context(), input)
+        .await
+        .map_err(map_admin_service_error)?;
+    Ok(AdminResponse::new(
+        StatusCode::OK,
+        AdminEnvelope::ok(result),
+    ))
+}
+
 async fn guard_candidate_action(
     auth: AdminAuth,
     State(state): State<crate::ApiState>,
@@ -287,15 +306,25 @@ async fn guard_candidate_action(
         AdminEnvelope::ok(result),
     ))
 }
+/// 与审查记录一致，按部署时区补充 `{field}_display`，前端不用浏览器时区自行格式化。
+fn with_display_time(state: &crate::ApiState, page: &mut serde_json::Value, field: &str) {
+    let time = crate::time::TimePresenter::new(state.admin.timezone());
+    if let Some(items) = page["items"].as_array_mut() {
+        for item in items {
+            item[format!("{field}_display")] = json!(time.rfc_display(item[field].as_str()));
+        }
+    }
+}
 async fn guard_profiles(
     _auth: AdminAuth,
     State(state): State<crate::ApiState>,
     AdminQuery(query): AdminQuery<gateway_admin::ports::prompt_guard::GuardListQuery>,
 ) -> Result<impl IntoResponse, AdminError> {
-    let result = guard_control(&state)?
+    let mut result = guard_control(&state)?
         .profiles(query)
         .await
         .map_err(map_admin_service_error)?;
+    with_display_time(&state, &mut result, "last_seen_at");
     Ok(AdminResponse::new(
         StatusCode::OK,
         AdminEnvelope::ok(result),
@@ -306,10 +335,11 @@ async fn guard_locks(
     State(state): State<crate::ApiState>,
     AdminQuery(query): AdminQuery<gateway_admin::ports::prompt_guard::GuardListQuery>,
 ) -> Result<impl IntoResponse, AdminError> {
-    let result = guard_control(&state)?
+    let mut result = guard_control(&state)?
         .locks(query)
         .await
         .map_err(map_admin_service_error)?;
+    with_display_time(&state, &mut result, "expires_at");
     Ok(AdminResponse::new(
         StatusCode::OK,
         AdminEnvelope::ok(result),

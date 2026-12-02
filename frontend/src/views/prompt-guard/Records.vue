@@ -1,17 +1,26 @@
 <script setup lang="ts">
 import type { GuardPage, GuardRecord, GuardSettings } from '@/api/modules/claude'
-import { defineTableColumns, ZButton, ZCard, ZDialog, ZInput, ZPagination, ZSelect, ZTable } from '@codex-proxy/ui'
+import { defineTableColumns, useTableColumns, ZButton, ZCard, ZIconButton, ZInput, ZPagination, ZSelect, ZTable, ZTableColumnSettings } from '@codex-proxy/ui'
+import { ChevronRight, ChevronUp, RefreshCw, RotateCcw, Search, SlidersHorizontal } from '@lucide/vue'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getGuardRecords, getGuardSettings } from '@/api/modules/claude'
 import ProviderFilter from '@/components/ProviderFilter.vue'
 import { useRequestState } from '@/composables/useRequestState'
+import { GUARD_ACTIONS_TARGET } from './actions'
 import { useGuardCategoryCatalog } from './category'
+import GuardActionCell from './components/GuardActionCell.vue'
+import GuardHelp from './components/GuardHelp.vue'
+import GuardHitCell from './components/GuardHitCell.vue'
+import GuardKeyCell from './components/GuardKeyCell.vue'
+import GuardRecordDetail from './components/GuardRecordDetail.vue'
+import { UPSTREAM_POLICY_CODES, useGuardDisplay } from './display'
 
-const { t } = useI18n({ useScope: 'global' })
+const { t, te } = useI18n({ useScope: 'global' })
 const route = useRoute()
 const router = useRouter()
+const { protocolLabel, upstream } = useGuardDisplay()
 const query = useRequestState()
 const { loading, error } = query
 const data = shallowRef<GuardPage | null>(null)
@@ -21,6 +30,7 @@ const showDetail = ref(false)
 const requestId = ref('')
 const protocol = ref('')
 const action = ref('')
+const upstreamPolicy = ref('')
 const hours = ref('24')
 const category = ref('')
 const model = ref('')
@@ -32,6 +42,18 @@ const origin = ref('')
 const minScore = ref('')
 const maxScore = ref('')
 const advancedOpen = ref(false)
+/** 已提交到地址栏的高级条件数，收起筛选区后仍在按钮上提示；未点查询的草稿不计入。 */
+const advancedCount = computed(() => [
+  'model',
+  'category',
+  'clientKeyId',
+  'mode',
+  'policyVersion',
+  'reviewResult',
+  'origin',
+  'minScore',
+  'maxScore',
+].filter(key => route.query[key]).length)
 const pageSize = computed(() => Number(route.query.pageSize) || 25)
 const range = shallowRef<{ start: string, end: string } | null>(null)
 const policyModes = computed(() => ['', 'observe', 'enforce'].map(value => ({
@@ -54,9 +76,22 @@ const actions = computed(() => [
   value,
   label: value
     ? t(`guard.action.${value}`)
-    : t('common.status.all'),
+    : t('guard.records.allActions'),
 })))
-const { error: catalogError, options: categoryCatalog } = useGuardCategoryCatalog()
+const upstreamOptions = computed(() => [
+  {
+    value: '',
+    label: t('guard.records.upstreamAny'),
+  },
+  {
+    value: 'any',
+    label: t('guard.records.upstreamAll'),
+    description: 'any',
+  },
+  ...UPSTREAM_POLICY_CODES.map(code => ({ value: code, label: upstream(code).label, description: code })),
+])
+const { catalog, error: catalogError, options: categoryCatalog } = useGuardCategoryCatalog()
+const rules = computed(() => new Map(catalog.value?.rules.map(rule => [rule.id, rule]) ?? []))
 const categoryOptions = computed(() => [
   {
     value: '',
@@ -71,93 +106,120 @@ const periods = computed(() => ['24', '168', '720'].map(value => ({
 const columns = computed(() => defineTableColumns<GuardRecord>([
   {
     key: 'startedAt',
-    label: t('guard.time'),
-    kind: 'datetime',
+    label: t('guard.recordTime'),
+    kind: 'custom',
+    size: 'xl',
+    fixedWidth: true,
   },
   {
     key: 'model',
     label: t('guard.model'),
     kind: 'custom',
-    size: '3xl',
+    size: '2xl',
   },
   {
     key: 'clientKeyId',
     label: t('guard.key'),
-    kind: 'mono',
-    size: 'xl',
+    kind: 'custom',
+    size: '2xl',
+  },
+  {
+    key: 'hits',
+    label: t('guard.records.hits'),
+    kind: 'custom',
+    size: '3xl',
   },
   {
     key: 'action',
     label: t('guard.actionLabel'),
     kind: 'custom',
-    size: 'xl',
+    size: '2xl',
   },
   {
     key: 'score',
     label: t('guard.decisionScore'),
     kind: 'numeric',
-    size: 'sm',
+    size: 'md',
+    fixedWidth: true,
   },
   {
     key: 'review',
     label: t('guard.reviewScore'),
     kind: 'custom',
     size: 'lg',
+    fixedWidth: true,
   },
   {
-    key: 'details',
-    label: t('guard.details'),
-    kind: 'actions',
-    size: 'sm',
-  },
-]))
-const hitColumns = computed(() => defineTableColumns<NonNullable<GuardRecord['assessment']>['hits'][number]>([
-  {
-    key: 'ruleId',
-    label: t('guard.rule'),
+    key: 'requestId',
+    label: t('guard.requestId'),
     kind: 'mono',
     size: '2xl',
+    defaultHidden: true,
   },
   {
-    key: 'source',
-    label: t('guard.source'),
-    kind: 'mono',
-    size: '2xl',
+    key: 'outcome',
+    label: t('guard.records.outcome'),
+    kind: 'custom',
+    size: 'md',
+    fixedWidth: true,
+    defaultHidden: true,
   },
   {
-    key: 'origin',
-    label: t('guard.origin'),
-    kind: 'identity',
-    size: 'lg',
-  },
-  {
-    key: 'representation',
-    label: t('guard.representation'),
-    kind: 'identity',
-    size: 'lg',
-  },
-  {
-    key: 'weight',
-    label: t('guard.weight'),
-    kind: 'numeric',
-    size: 'sm',
-  },
-  {
-    key: 'effectiveWeight',
-    label: t('guard.effectiveWeight'),
+    key: 'totalMs',
+    label: t('guard.records.reviewMs'),
     kind: 'numeric',
     size: 'md',
+    fixedWidth: true,
+    defaultHidden: true,
+  },
+  {
+    key: 'policyVersion',
+    label: t('guard.policyVersion'),
+    kind: 'custom',
+    size: 'xl',
+    fixedWidth: true,
+    defaultHidden: true,
+  },
+  {
+    key: 'open',
+    label: '',
+    kind: 'actions',
+    size: 'xs',
+    hideable: false,
   },
 ]))
-const summaryKeys = [
-  'recorded',
-  'blocked',
-  'observedHits',
-  'unavailable',
-  'coverageError',
-  'missing',
-] as const
-const assessment = computed(() => selected.value?.assessment)
+const { visibleColumns, columnOptions, setColumnVisible, setColumnOrder, resetColumns } = useTableColumns(columns, 'prompt-guard-records')
+const stripe = computed(() => {
+  const summary = data.value?.summary
+  if (!summary)
+    return []
+  return [
+    { key: 'recorded', value: summary.recorded },
+    { key: 'blocked', value: summary.blocked, tone: 'text-z-error-text' },
+    {
+      key: 'upstreamRejected',
+      value: summary.upstreamRejected,
+      tone: 'text-z-info-text',
+      filter: 'any',
+    },
+    {
+      key: 'cyberPolicy',
+      value: summary.cyberPolicy,
+      tone: 'text-z-error-text',
+      filter: 'cyber_policy',
+    },
+    { key: 'observedHits', value: summary.observedHits },
+    { key: 'unavailable', value: summary.unavailable },
+    { key: 'coverageError', value: summary.coverageError },
+    { key: 'missing', value: summary.missing, tone: 'text-z-warning-text' },
+  ]
+})
+const queueAlert = computed(() => {
+  const health = data.value?.recordingHealth
+  return health && (health.droppedTotal || health.writeFailureTotal)
+    ? health
+    : null
+})
 function reviewScore(record: GuardRecord) {
   const review = record.assessment?.review
   if (!review)
@@ -165,6 +227,11 @@ function reviewScore(record: GuardRecord) {
   return review.confidenceBps === null
     ? t('guard.inconclusive')
     : `${review.confidenceBps / 100}% / ${review.thresholdBps / 100}%`
+}
+function outcomeLabel(outcome: string) {
+  return te(`guard.outcome.${outcome}`)
+    ? t(`guard.outcome.${outcome}`)
+    : outcome
 }
 async function load() {
   const id = query.start()
@@ -186,6 +253,7 @@ async function load() {
         requestId: requestId.value || undefined,
         protocol: protocol.value || undefined,
         action: action.value || undefined,
+        upstreamPolicy: upstreamPolicy.value || undefined,
         category: category.value || undefined,
         model: model.value || undefined,
         clientKeyId: keyId.value || undefined,
@@ -230,6 +298,7 @@ function filter() {
     requestId: requestId.value || undefined,
     protocol: protocol.value || undefined,
     action: action.value || undefined,
+    upstreamPolicy: upstreamPolicy.value || undefined,
     category: category.value || undefined,
     model: model.value || undefined,
     clientKeyId: keyId.value || undefined,
@@ -255,6 +324,7 @@ function reset() {
     requestId,
     protocol,
     action,
+    upstreamPolicy,
     category,
     model,
     keyId,
@@ -266,6 +336,10 @@ function reset() {
     maxScore,
   ]) field.value = ''
   hours.value = '24'
+  filter()
+}
+function filterUpstream(value: string) {
+  upstreamPolicy.value = value
   filter()
 }
 function paginate(page: number, size = pageSize.value) {
@@ -281,10 +355,15 @@ function paginate(page: number, size = pageSize.value) {
     },
   })
 }
+function showRecord(record: GuardRecord) {
+  selected.value = record
+  showDetail.value = true
+}
 watch(() => route.query, () => {
   requestId.value = String(route.query.requestId ?? '')
   protocol.value = String(route.query.protocol ?? '')
   action.value = String(route.query.action ?? '')
+  upstreamPolicy.value = String(route.query.upstreamPolicy ?? '')
   hours.value = String(route.query.hours ?? '24')
   category.value = String(route.query.category ?? '')
   model.value = String(route.query.model ?? '')
@@ -295,114 +374,132 @@ watch(() => route.query, () => {
   origin.value = String(route.query.origin ?? '')
   minScore.value = String(route.query.minScore ?? '')
   maxScore.value = String(route.query.maxScore ?? '')
-  if ([
-    model.value,
-    category.value,
-    keyId.value,
-    mode.value,
-    policyVersion.value,
-    reviewResult.value,
-    origin.value,
-    minScore.value,
-    maxScore.value,
-  ].some(Boolean)) {
+  if (advancedCount.value)
     advancedOpen.value = true
-  }
   void load()
 }, { immediate: true })
 </script>
 
 <template>
   <div class="grid min-w-0 gap-5">
-    <!-- 队列健康是全网关统计，与配置状态一起放在页首，不混入审查记录表。 -->
-    <!-- 队列健康是全网关统计，只在出现丢弃或写入失败时提示，正常时不占用页面。 -->
-    <div v-if="settings || data" class="space-y-1 text-z-sm text-z-text-secondary" role="status">
-      <div class="flex flex-wrap gap-3">
-        <span v-if="settings">{{ t(`settings.promptGuard.${settings.config.state}`) }} · {{ t(`guard.mode.${settings.config.mode}`) }}</span>
-        <span v-if="settings">{{ t('guard.retention', { days: settings.retentionDays }) }}</span>
-        <span v-if="data">{{ t('guard.averageReviewMs') }}: {{ data.summary.averageReviewMs === null ? '—' : Math.round(data.summary.averageReviewMs) }}</span>
+    <Teleport defer :to="GUARD_ACTIONS_TARGET">
+      <ZButton :loading="loading" @click="filter()">
+        <template #icon>
+          <RefreshCw class="size-4" />
+        </template>
+        {{ t('common.actions.refresh') }}
+      </ZButton>
+    </Teleport>
+    <form class="grid gap-3" @submit.prevent="filter()">
+      <div class="flex min-w-0 flex-wrap items-center gap-3">
+        <ProviderFilter v-model="protocol" @update:model-value="filter()" />
+        <ZSelect v-model="hours" :options="periods" :aria-label="t('guard.time')" class="w-36" @update:model-value="filter()" />
+        <ZSelect v-model="action" :options="actions" :aria-label="t('guard.actionLabel')" class="w-36" @update:model-value="filter()" />
+        <ZSelect v-model="upstreamPolicy" :options="upstreamOptions" :aria-label="t('guard.records.upstream')" class="w-44" @update:model-value="filter()" />
+        <ZInput v-model="requestId" :placeholder="t('guard.requestId')" :title="t('guard.records.requestIdHelp')" :aria-label="t('guard.requestId')" class="min-w-40 flex-1" />
+        <ZButton type="primary" :loading="loading" @click="filter()">
+          <template #icon>
+            <Search class="size-4" />
+          </template>
+          {{ t('guard.layout.query') }}
+        </ZButton>
+        <ZButton :disabled="loading" @click="reset()">
+          <template #icon>
+            <RotateCcw class="size-4" />
+          </template>
+          {{ t('common.actions.reset') }}
+        </ZButton>
+        <!-- 展开时用浅色主色态，收起后用条件数提示仍有高级条件生效。 -->
+        <ZButton :type="advancedOpen ? 'primary' : 'default'" :variant="advancedOpen ? 'plain' : 'solid'" :aria-expanded="advancedOpen" @click="advancedOpen = !advancedOpen">
+          <template #icon>
+            <ChevronUp v-if="advancedOpen" class="size-4" />
+            <SlidersHorizontal v-else class="size-4" />
+          </template>
+          {{ advancedOpen ? t('guard.layout.lessFilters') : t('guard.layout.moreFilters') }}
+          <span v-if="advancedCount" class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-z-primary px-1.5 font-mono text-z-xs leading-5 text-white">{{ advancedCount }}</span>
+        </ZButton>
       </div>
-      <p v-if="data?.recordingHealth && (data.recordingHealth.droppedTotal || data.recordingHealth.writeFailureTotal)" class="text-z-warning-text">
-        {{ t('guard.queueHealth', data.recordingHealth) }}
-      </p>
-    </div>
-    <ZCard>
-      <form @submit.prevent="filter()">
-        <div class="flex min-w-0 flex-wrap items-end gap-3">
-          <div class="grid gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('common.providers.filter') }}</span><ProviderFilter v-model="protocol" @update:model-value="filter()" />
-          </div>
-          <div class="grid gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('guard.time') }}</span><ZSelect v-model="hours" :options="periods" :aria-label="t('guard.time')" class="w-40" @update:model-value="filter()" />
-          </div>
-          <div class="grid gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('guard.actionLabel') }}</span><ZSelect v-model="action" :options="actions" :aria-label="t('guard.actionLabel')" class="w-44" @update:model-value="filter()" />
-          </div>
-          <div class="grid min-w-48 flex-1 gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('guard.requestId') }}</span><ZInput v-model="requestId" :aria-label="t('guard.requestId')" />
-          </div>
-          <ZButton type="primary" :loading="loading" @click="filter()">
-            {{ t('guard.layout.query') }}
-          </ZButton>
-          <ZButton :disabled="loading" @click="reset()">
-            {{ t('common.actions.reset') }}
-          </ZButton>
-          <ZButton :aria-expanded="advancedOpen" @click="advancedOpen = !advancedOpen">
-            {{ t('guard.layout.moreFilters') }}
-          </ZButton>
+      <!-- 高级筛选修改后需点击查询或回车才会提交；各项按内容给宽度，宽屏一行放下。 -->
+      <div v-show="advancedOpen" class="flex min-w-0 flex-wrap items-end gap-3">
+        <div class="grid w-56 gap-1.5">
+          <span class="text-z-sm text-z-text-secondary">{{ t('guard.model') }}</span><ZInput v-model="model" :aria-label="t('guard.model')" />
         </div>
-        <!-- 高级筛选与首行保持“标签在上”，修改后需点击查询或回车才会提交。 -->
-        <div v-show="advancedOpen" class="mt-4 grid gap-3 border-t border-z-border pt-4 sm:grid-cols-2 xl:grid-cols-3">
-          <div class="grid gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('guard.model') }}</span><ZInput v-model="model" :aria-label="t('guard.model')" />
-          </div>
-          <div class="grid gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('guard.category') }}</span><ZSelect v-if="categoryCatalog.length" v-model="category" filterable :options="categoryOptions" :aria-label="t('guard.category')" /><ZInput v-else v-model="category" :aria-label="t('guard.category')" />
-          </div>
-          <div class="grid gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('guard.key') }}</span><ZInput v-model="keyId" :aria-label="t('guard.key')" />
-          </div>
-          <div class="grid gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('guard.modeLabel') }}</span><ZSelect v-model="mode" :options="policyModes" :aria-label="t('guard.modeLabel')" />
-          </div>
-          <div class="grid gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('guard.policyVersion') }}</span><ZInput v-model="policyVersion" :aria-label="t('guard.policyVersion')" />
-          </div>
-          <div class="grid gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('guard.reviewResult') }}</span><ZInput v-model="reviewResult" :aria-label="t('guard.reviewResult')" />
-          </div>
-          <div class="grid gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('guard.originFilter') }}</span><ZInput v-model="origin" :aria-label="t('guard.originFilter')" />
-          </div>
-          <div class="grid gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('guard.minScore') }}</span><ZInput v-model="minScore" type="number" min="0" :aria-label="t('guard.minScore')" />
-          </div>
-          <div class="grid gap-1.5">
-            <span class="text-z-sm text-z-text-secondary">{{ t('guard.maxScore') }}</span><ZInput v-model="maxScore" type="number" min="0" :aria-label="t('guard.maxScore')" />
-          </div>
+        <div class="grid w-48 gap-1.5">
+          <span class="text-z-sm text-z-text-secondary">{{ t('guard.category') }}</span><ZSelect v-if="categoryCatalog.length" v-model="category" filterable :options="categoryOptions" :aria-label="t('guard.category')" /><ZInput v-else v-model="category" :aria-label="t('guard.category')" />
         </div>
-      </form>
-    </ZCard>
+        <div class="grid w-72 gap-1.5">
+          <span class="text-z-sm text-z-text-secondary">{{ t('guard.keyId') }}</span><ZInput v-model="keyId" :aria-label="t('guard.keyId')" />
+        </div>
+        <div class="grid w-36 gap-1.5">
+          <span class="text-z-sm text-z-text-secondary">{{ t('guard.modeLabel') }}</span><ZSelect v-model="mode" :options="policyModes" :aria-label="t('guard.modeLabel')" />
+        </div>
+        <div class="grid w-44 gap-1.5">
+          <span class="text-z-sm text-z-text-secondary">{{ t('guard.policyVersion') }}</span><ZInput v-model="policyVersion" :aria-label="t('guard.policyVersion')" />
+        </div>
+        <div class="grid w-36 gap-1.5">
+          <span class="text-z-sm text-z-text-secondary">{{ t('guard.reviewResult') }}</span><ZInput v-model="reviewResult" :aria-label="t('guard.reviewResult')" />
+        </div>
+        <div class="grid w-36 gap-1.5">
+          <span class="text-z-sm text-z-text-secondary">{{ t('guard.originFilter') }}</span><ZInput v-model="origin" :aria-label="t('guard.originFilter')" />
+        </div>
+        <div class="grid gap-1.5">
+          <span class="text-z-sm text-z-text-secondary">{{ t('guard.decisionScore') }}</span>
+          <span class="flex items-center gap-1.5">
+            <ZInput v-model="minScore" type="number" min="0" :placeholder="t('guard.layout.scoreMin')" :aria-label="t('guard.minScore')" class="w-24" />
+            <span class="text-z-text-tertiary">–</span>
+            <ZInput v-model="maxScore" type="number" min="0" :placeholder="t('guard.layout.scoreMax')" :aria-label="t('guard.maxScore')" class="w-24" />
+          </span>
+        </div>
+      </div>
+    </form>
     <p v-if="error || catalogError" role="alert" class="text-z-error-text">
       {{ error || catalogError }}
     </p>
-    <!-- 统计块沿用仪表盘 MetricCard 的层级：标签次要，数值为视觉重心。 -->
-    <div v-if="data" class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-      <ZCard v-for="key in summaryKeys" :key="key" as="article" padding="compact">
-        <span class="text-z leading-[1.15] font-emphasis text-z-text-secondary">{{ t(`guard.summary.${key}`) }}</span>
-        <strong class="mt-3 block font-mono text-[28px] leading-[1.05] font-heavy tabular-nums text-z-text">{{ data.summary[key] }}</strong>
-      </ZCard>
-    </div>
-    <ZCard :title="t('guard.tabs.records')" :description="t('guard.recordHelp')">
-      <ZTable :key="String(route.query.protocol ?? '')" :columns="columns" :data="data?.items ?? []" :loading="loading" :empty-text="error || t('integration.empty')">
+    <ZCard v-if="data" padding="compact">
+      <div class="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-2 px-2">
+        <component
+          :is="item.filter ? 'button' : 'span'"
+          v-for="item in stripe"
+          :key="item.key"
+          :type="item.filter ? 'button' : undefined"
+          class="inline-flex items-baseline gap-2"
+          :class="item.filter ? 'cursor-pointer hover:underline' : ''"
+          @click="item.filter && filterUpstream(item.filter)"
+        >
+          <span class="text-z-xs text-z-text-secondary">{{ t(`guard.summary.${item.key}`) }}</span>
+          <b class="font-mono text-z-lg font-heavy tabular-nums" :class="item.tone">{{ item.value.toLocaleString() }}</b>
+        </component>
+        <span class="ml-auto inline-flex items-baseline gap-2">
+          <span class="text-z-xs text-z-text-secondary">{{ t('guard.overview.averageReview') }}</span>
+          <b class="font-mono text-z-lg font-heavy tabular-nums">{{ data.summary.averageReviewMs === null ? '—' : `${Math.round(data.summary.averageReviewMs)} ms` }}</b>
+        </span>
+      </div>
+    </ZCard>
+    <p v-if="queueAlert" role="status" class="rounded-z-lg bg-z-orange-container px-4 py-2.5 text-z-sm text-z-orange-on-container">
+      {{ t('guard.queueHealth', queueAlert) }}
+    </p>
+    <ZCard>
+      <template #title>
+        <span class="flex items-center gap-1">{{ t('guard.lists.records') }}<GuardHelp :label="t('guard.lists.records')" :text="t('guard.records.help', { days: settings?.retentionDays ?? '—' })" /></span>
+      </template>
+      <template #actions>
+        <ZTableColumnSettings :options="columnOptions" @change="setColumnVisible" @reorder="setColumnOrder" @reset="resetColumns" />
+      </template>
+      <ZTable :key="String(route.query.protocol ?? '')" :columns="visibleColumns" :data="data?.items ?? []" :loading="loading" :empty-text="error || t('integration.empty')">
         <template #startedAt="{ row }">
-          {{ row.startedAtDisplay ?? '—' }}
+          <span class="font-mono">{{ row.startedAtDisplay ?? '—' }}</span>
         </template>
         <template #model="{ row }">
-          <span class="block truncate" :title="row.model">{{ row.model }}</span><span class="text-z-xs text-z-text-secondary">{{ row.protocol }}</span>
+          <span class="block truncate font-mono" :title="row.model ?? undefined">{{ row.model ?? '—' }}</span><span class="text-z-xs text-z-text-secondary">{{ protocolLabel(row.protocol) }}</span>
+        </template>
+        <template #clientKeyId="{ row }">
+          <GuardKeyCell :id="row.clientKeyId" :name="row.clientKeyName" />
+        </template>
+        <template #hits="{ row }">
+          <GuardHitCell :assessment="row.assessment" :rules="rules" />
         </template>
         <template #action="{ row }">
-          {{ t(`guard.action.${row.assessment?.action ?? 'missing'}`) }}<span v-if="row.assessment?.upstreamPolicy" class="block text-z-xs text-z-warning-text">{{ t('guard.flow.upstreamRejected') }}</span><span v-if="row.assessment?.mode === 'observe'" class="block text-z-xs">{{ t('guard.would', { action: t(`guard.action.${row.assessment.wouldAction}`) }) }}</span>
+          <GuardActionCell :assessment="row.assessment" />
         </template>
         <template #score="{ row }">
           {{ row.assessment?.decisionScore ?? '—' }}
@@ -410,53 +507,23 @@ watch(() => route.query, () => {
         <template #review="{ row }">
           {{ reviewScore(row) }}
         </template>
-        <template #details="{ row }">
-          <ZButton size="small" @click="selected = row; showDetail = true">
-            {{ t('guard.details') }}
-          </ZButton>
+        <template #outcome="{ row }">
+          {{ outcomeLabel(row.outcome) }}
+        </template>
+        <template #totalMs="{ row }">
+          {{ row.assessment?.totalMs ?? '—' }}
+        </template>
+        <template #policyVersion="{ row }">
+          <span class="block truncate font-mono text-z-xs" :title="row.assessment?.policyVersion">{{ row.assessment?.policyVersion ?? '—' }}</span>
+        </template>
+        <template #open="{ row }">
+          <ZIconButton :aria-label="t('guard.details')" variant="link" @click="showRecord(row)">
+            <ChevronRight class="size-4" />
+          </ZIconButton>
         </template>
       </ZTable>
       <ZPagination v-if="data" :current-page="data.page" :page-size="data.pageSize" :total="data.summary.total" :page-sizes="[25, 50, 100]" :disabled="loading" @current-change="paginate($event)" @size-change="paginate(1, $event)" />
     </ZCard>
-    <ZDialog v-model="showDetail" :title="t('guard.details')" width="68rem">
-      <div v-if="selected" class="space-y-4">
-        <p class="break-all font-mono text-z-sm">
-          {{ selected.requestId }}
-        </p>
-        <template v-if="assessment">
-          <p>{{ t(`guard.action.${assessment.action}`) }} · {{ t(`guard.coverage.${assessment.coverage}`) }} · {{ assessment.reasonCode ?? '—' }}</p>
-          <p v-if="assessment.upstreamPolicy" class="text-z-warning-text">
-            {{ t('guard.flow.upstreamRejected') }}: {{ assessment.upstreamPolicy.code }} · {{ assessment.upstreamPolicy.recorded ? t('guard.flow.feedbackRecorded') : t('guard.flow.feedbackFailed') }} · {{ !assessment.upstreamPolicy.recorded ? t('guard.flow.lockUnknown') : assessment.upstreamPolicy.lockApplied ? t('guard.flow.lockApplied') : t('guard.flow.noLock') }}
-          </p>
-          <p v-if="assessment.mode === 'observe'">
-            {{ t('guard.would', { action: t(`guard.action.${assessment.wouldAction}`) }) }}
-          </p>
-          <dl class="grid grid-cols-2 gap-3 text-z-sm sm:grid-cols-4">
-            <div v-for="key in ['rawScore', 'signalScore', 'auditScore', 'decisionScore', 'localMs', 'totalMs', 'evaluationCount', 'reuseCount'] as const" :key="key">
-              <dt class="text-z-text-secondary">
-                {{ t(`guard.${key}`) }}
-              </dt><dd>{{ assessment[key] }}</dd>
-            </div>
-          </dl>
-          <p>{{ t('guard.reviewScore') }}: {{ reviewScore(selected) }}</p>
-          <p v-if="assessment.review" class="text-z-sm">
-            {{ t('guard.projection', { selected: assessment.review.selectedBlocks, blocks: assessment.review.omittedBlocks, chars: assessment.review.omittedChars }) }} · {{ assessment.review.projection }} · {{ assessment.review.redacted ? t('guard.redacted') : t('guard.originalPolicy') }}
-          </p>
-          <p class="break-all font-mono text-z-xs">
-            {{ assessment.policyVersion }} / {{ assessment.rulesVersion }} / {{ assessment.normalizationVersion }}
-          </p>
-          <ZTable :columns="hitColumns" :data="assessment.hits" :empty-text="t('integration.empty')" />
-          <p v-if="assessment.omittedHits" class="text-z-sm">
-            {{ t('guard.omittedHits', { count: assessment.omittedHits }) }}
-          </p>
-        </template>
-        <p v-else>
-          {{ t('guard.missingHelp') }}
-        </p>
-        <RouterLink class="text-z-primary" :to="{ path: '/usage', query: { requestId: selected.requestId } }">
-          {{ t('guard.usageLink') }}
-        </RouterLink>
-      </div>
-    </ZDialog>
+    <GuardRecordDetail v-model="showDetail" :record="selected" :rules="rules" />
   </div>
 </template>

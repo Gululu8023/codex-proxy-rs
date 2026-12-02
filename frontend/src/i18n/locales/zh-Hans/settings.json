@@ -658,7 +658,7 @@
       "saveChanges": "保存基础设置"
     },
     "promptGuard": {
-      "enabled": "启用 Prompt 审查",
+      "enabled": "启用 内容审查",
       "disabled": "已关闭",
       "ready": "本地规则与候选复审已配置",
       "candidate_review_unavailable": "未配置复审节点，可疑请求将被拦截",

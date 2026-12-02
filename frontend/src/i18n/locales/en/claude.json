@@ -11,19 +11,24 @@
     "empty": "No records"
   },
   "guard": {
-    "averageReviewMs": "Average review stage (ms)",
     "queueHealth": "Shared request queue since startup: {queuedItems} queued, {droppedTotal} dropped, {writeFailureTotal} failed writes, {persistedTotal} persisted. These are gateway-wide counts",
     "policyVersion": "Policy version",
     "reviewResult": "Review result",
     "minScore": "Minimum score",
     "maxScore": "Maximum score",
     "originFilter": "Source origin",
-    "title": "Prompt review",
+    "title": "Content Guard",
     "description": "Request decisions, coverage, and review policy",
+    "lists": {
+      "records": "Request records",
+      "profiles": "Key profiles",
+      "rules": "All rules",
+      "candidates": "Rule candidates"
+    },
     "tabs": {
-      "overview": "Review settings",
+      "overview": "Overview",
       "records": "Review records",
-      "policy": "Rule set",
+      "policy": "Rules",
       "profiles": "Risk profiles",
       "learning": "Learning review",
       "help": "Guide"
@@ -34,9 +39,6 @@
     },
     "modeLabel": "Mode",
     "save": "Save review policy",
-    "catalog": "Local rules",
-    "ruleSearch": "Search rule ID, category or expression",
-    "localPolicy": "Local threshold {threshold}. Ordinary matches follow local policy; strict rules can terminate independently.",
     "rule": "Rule ID",
     "category": "Category",
     "weight": "Weight",
@@ -49,7 +51,7 @@
     "time": "Time range",
     "hours": "Last {hours} hours",
     "model": "Model",
-    "key": "Key ID",
+    "key": "Key",
     "actionLabel": "Action",
     "details": "Details",
     "requestId": "Request ID",
@@ -67,9 +69,7 @@
     "representation": "Representation",
     "notReviewed": "Not reviewed",
     "inconclusive": "No conclusive score",
-    "retention": "Retained with requests for {days} days",
     "would": "Would: {action}",
-    "recordHelp": "Final root requests only, missing summaries are not approvals — storage is best effort and follows request retention",
     "missingHelp": "No review summary was recorded for this request",
     "projection": "Selected {selected} blocks, omitted {blocks} blocks / {chars} characters",
     "redacted": "Review input redacted",
@@ -98,7 +98,9 @@
       "observed": "Observe mode",
       "unavailable": "Review failures",
       "coverageError": "Coverage failures",
-      "missing": "Missing summaries"
+      "missing": "Missing summaries",
+      "upstreamRejected": "Upstream rejections",
+      "cyberPolicy": "Cyber policy"
     },
     "ruleCategory": {
       "malicious": "Malicious activity",
@@ -151,20 +153,17 @@
       "local": "Local decisions",
       "review": "Model review",
       "locks": "Session locks",
-      "learning": "Learning evidence and publication",
-      "upstream": "Upstream rejections",
-      "coverage": "Review coverage",
-      "retention": "Retention and privacy",
       "builtin": "Built-in",
       "custom": "Custom",
       "enabled": "Enabled",
       "disabled": "Disabled",
       "ruleSource": "Rule source",
-      "ruleDetails": "Rule details",
       "authorizationExclusions": "Authorized-context exclusions",
-      "sharedRules": "Codex and Claude share this rule set. Publication and enablement affect both providers.",
       "evidenceProvider": "Evidence source",
       "moreFilters": "More filters",
+      "lessFilters": "Fewer filters",
+      "scoreMin": "Min",
+      "scoreMax": "Max",
       "query": "Search",
       "saveRules": "Save rules",
       "undoChanges": "Undo all changes"
@@ -199,7 +198,6 @@
         "violence": "Violence",
         "violence/graphic": "Violence (graphic)"
       },
-      "reviewHelp": "Local policy still runs when review is off. Configure the endpoint, model and keys before enabling review.",
       "reviewScope": "Review scope",
       "scope": {
         "local_candidates": "Local candidates",
@@ -229,7 +227,7 @@
         "requests": "Reviewed requests",
         "blocked": "Local / review blocks",
         "warned": "Warnings allowed",
-        "upstream_rejections": "Upstream policy rejections",
+        "upstream_rejections": "Upstream rejections",
         "maximum_score": "Maximum local score"
       },
       "profileHelp": "Retained root requests from the last 30 days. History and tool matches do not count as user violations. No automatic key-wide bans.",
@@ -251,6 +249,7 @@
       "evidenceOnly": "Evidence awaiting analysis",
       "reviewCandidate": "Review rule candidate",
       "evidenceQuality": "Evidence quality",
+      "legacyEvidence": "This older evidence has no text-block boundaries. Automatic draft generation is unavailable; you can still review it and edit a rule manually.",
       "redactedEvidence": "View redacted evidence",
       "strictRule": "Strict rule",
       "pattern": "Matching expression",
@@ -266,21 +265,298 @@
       "dismiss": "Dismiss",
       "disable": "Disable rule",
       "reopen": "Reopen review",
-      "upstreamRejected": "Upstream policy rejection",
       "feedbackRecorded": "Feedback recorded",
       "feedbackFailed": "Feedback persistence unconfirmed",
       "lockUnknown": "Lock status unconfirmed; check Risk profiles",
       "lockApplied": "Session / prompt locked",
       "noLock": "No lock applied",
-      "help": {
-        "local": "Local filtering and model review are independent. Observe mode records the would-be action and allows requests. Enforcement applies the local warning or blocking policy. Only current-user text contributes to the decision score; instructions, history and tools contribute audit evidence.",
-        "review": "Review can cover local candidates or all requests. A clean result can clear an ordinary local match, but not a strict terminal rule. Review failures remain distinguishable from risk; fail-open does not clear an existing local block.",
-        "upstream": "Explicit cyber_policy / content_policy_violation is terminal and must not trigger account rotation. Session locks are isolated by client key and protocol, falling back to prompt fingerprints. Timeouts, 429, quotas and authentication retain provider scheduling.",
-        "learning": "The flow is upstream rejection, redacted evidence, manual or model draft, human review, publication, then runtime enforcement. Incomplete evidence cannot generate drafts automatically. Models cannot publish rules; mutations use revision checks.",
-        "coverage": "Text evaluation covers Codex Responses HTTP and WebSocket, Claude Messages and count_tokens. Images, audio and encrypted content are outside text coverage. Transparent tunnels and NewAPI integration are excluded.",
-        "retention": "Assessments and learning evidence follow request retention. Published rules remain active when evidence expires. Keys, drafts and raw prompts are not persisted in browser storage."
+      "evaluateAction": "Evaluate"
+    },
+    "keyId": "Key ID",
+    "ruleName": "Rule",
+    "recordTime": "Time",
+    "upstream": {
+      "cyber_policy": "Cyber policy",
+      "content_policy_violation": "Content policy",
+      "refusal": "Model refusal"
+    },
+    "outcome": {
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "incomplete": "Incomplete"
+    },
+    "records": {
+      "hits": "Matched rules",
+      "localMiss": "No local match",
+      "localMissHelp": "The upstream rejected this request by policy while local rules recorded no match",
+      "noHit": "No match",
+      "upstream": "Upstream rejection",
+      "upstreamAny": "Upstream: any",
+      "upstreamAll": "All upstream rejections",
+      "allActions": "All actions",
+      "refusalNoLock": "Model refusals do not lock the conversation",
+      "outcome": "Request result",
+      "reviewMs": "Review time (ms)",
+      "requestIdHelp": "An exact request ID lookup ignores the time range",
+      "help": "Counted by final request state. A missing summary does not mean the request passed review. Records follow the {days}-day request retention and writes can fail"
+    },
+    "settings": {
+      "title": "Manage protection",
+      "offHint": "No local decisions or learning feedback. Claude privacy redaction still runs",
+      "observeHint": "Records the would-be action and lets every request through",
+      "reviewOff": "Off. Local policy still applies",
+      "lockOff": "Off. Upstream policy rejections will not lock conversations",
+      "learning": "Learning evidence",
+      "learningOff": "Off. Redacted evidence from upstream rejections is not collected",
+      "advanced": "Advanced",
+      "moderationHelp": "A category score at or above its threshold counts as a block. Categories are fixed by the server, only values can change",
+      "resetDefaults": "Reset to defaults",
+      "points": "pts",
+      "invalid": "Some settings need fixing",
+      "unsaved": "Unsaved changes",
+      "errors": {
+        "threshold": "Decision threshold must be 1 to 1000",
+        "strictThreshold": "Strict termination threshold must be 1 to 1000 and not below the decision threshold",
+        "maxConcurrent": "Concurrency must be 1 to 64",
+        "timeout": "Timeout must be 1 to 60 seconds",
+        "maxChars": "Input limit must be 1 to 262144",
+        "confidence": "Confidence must be 0.01 to 100",
+        "moderation": "Category thresholds must be 0.01 to 100",
+        "reviewUrl": "Model review needs a review URL",
+        "reviewModel": "Model review needs a review model",
+        "reviewKey": "Model review needs at least one review key",
+        "lockHours": "Lock duration must be 1 to 720 hours"
       }
-    }
+    },
+    "overview": {
+      "enabled": "Protection on",
+      "disabled": "Protection off",
+      "on": "On",
+      "off": "Off",
+      "thresholds": "Threshold {threshold} · strict stop {strict}",
+      "thresholdNoStrict": "Threshold {threshold} · strict stop off",
+      "lockHours": "{hours} h",
+      "last24h": "Last 24 hours",
+      "metricsHelp": "Counted by final request state. A missing summary does not mean the request passed review. Write failures are cumulative for the whole gateway queue since the process started",
+      "averageReview": "Avg review",
+      "observedHits": "Observed hits",
+      "upstreamTotal": "All upstream",
+      "writeFailures": "Write failures",
+      "todo": "Needs attention",
+      "todoHelp": "Items from learning review, risk profiles and conversation locks that need an admin. They disappear once handled",
+      "todoEmpty": "Nothing needs attention",
+      "pending": "{count} candidates awaiting review",
+      "pendingHelp": "Redacted evidence from upstream rejections and local matches, effective only after publishing",
+      "review": "Review",
+      "topKey": "{key}: {count} upstream rejections in 30 days",
+      "topKeyHelp": "Cyber policy {cyber}, local blocks {blocked}",
+      "viewRecords": "View records",
+      "locks": "{count} conversation locks active",
+      "locksHelp": "Earliest expires {expiresAt}. View or release them in risk profiles",
+      "view": "View",
+      "recent": "Recent records",
+      "allRecords": "All records",
+      "todoUnknown": "Some sources failed to load, so this list may be incomplete",
+      "locksHelpNoTime": "View or release them in risk profiles",
+      "config": "Protection settings",
+      "cyberHelp": "Requests rejected upstream with cyber_policy. Click the card to view them",
+      "learningOn": "Collects evidence for manual review"
+    },
+    "rules": {
+      "search": "Search rule name, ID, category or pattern",
+      "shared": "Shared by Codex and Claude",
+      "sharedHelp": "Enabling, disabling and publishing affect both. Create and publish custom rules in learning review",
+      "strict": "Strict",
+      "summary": "What it detects",
+      "examples": "Typical phrases",
+      "examplesHelp": "Examples are verified against the pattern and do not cover every match",
+      "consequence": "When it matches",
+      "strictConsequence": "Strict score accumulates separately and stops the request at {threshold} without model review",
+      "signalConsequence": "Adds to the signal score only, never raises the decision score and cannot warn or block on its own",
+      "observeConsequence": "Records the match without raising the decision score",
+      "decisionConsequence": "At decision score {threshold} the local policy applies ({action})",
+      "currentAction": "Current action",
+      "sharedNote": "Codex and Claude share this rule, enabling or disabling affects both",
+      "advanced": "Advanced: patterns",
+      "colSource": "Source",
+      "colWeight": "Weight",
+      "colEnabled": "Enabled",
+      "thresholds": "Decision threshold {threshold} · strict stop {strict}",
+      "thresholdNoStrict": "Decision threshold {threshold} · strict stop off"
+    },
+    "profiles": {
+      "lastSeen": "Last seen",
+      "cyber": "Cyber {count}"
+    },
+    "learning": {
+      "name": "Display name",
+      "nameHelp": "Shows the rule ID when empty. The name is not translated",
+      "summary": "Description",
+      "metadataInvalid": "Name and description cannot contain line breaks or control characters",
+      "nameTooLong": "Display name allows up to 40 characters",
+      "summaryTooLong": "Description allows up to 200 characters",
+      "saveMetadata": "Save name and description"
+    },
+    "help": {
+      "groups": {
+        "start": "Get started",
+        "config": "Configure",
+        "ops": "Operate",
+        "reference": "Reference"
+      },
+      "rollout": {
+        "title": "Recommended rollout",
+        "intro": "Start in observe mode and enforce once false positives are acceptable",
+        "observe": {
+          "title": "Observe only",
+          "body": "Set the mode to observe so matches only record the would-be action"
+        },
+        "review": {
+          "title": "Check records",
+          "body": "Review matched rules and would-be actions in the records"
+        },
+        "tune": {
+          "title": "Tune rules",
+          "body": "Disable noisy rules and adjust thresholds if needed"
+        },
+        "enforce": {
+          "title": "Enforce",
+          "body": "Switch to enforce, then enable model review and conversation locks as needed"
+        },
+        "note": "Claude privacy redaction is still enforced in observe mode"
+      },
+      "flow": {
+        "title": "Request flow",
+        "intro": "Covers Codex Responses over HTTP and WebSocket, plus Claude Messages and count_tokens",
+        "body": {
+          "title": "Take the final body",
+          "body": "Codex is reviewed after privacy rewriting, Claude after the final native body is built"
+        },
+        "score": {
+          "title": "Score with local rules",
+          "body": "Only current user text drives the decision. System, history and tool content only add audit score"
+        },
+        "action": {
+          "title": "Act",
+          "body": "Normal matches warn or block. Strict rules past their threshold stop the request without external review"
+        },
+        "review": {
+          "title": "Model review (optional)",
+          "body": "Sends content within the review scope. Failures follow the block-on-review-failure setting"
+        },
+        "finish": {
+          "title": "Allow or reject, then record",
+          "body": "Rejections return a native protocol error without upstream inference, credential refresh or account rotation"
+        }
+      },
+      "local": {
+        "title": "Local decision",
+        "mode": {
+          "title": "Mode",
+          "body": "Enforce acts on matches. Observe records the would-be action, lets everything through and creates no new locks"
+        },
+        "threshold": {
+          "title": "Action and decision threshold",
+          "body": "Default threshold is 50 with warn or block as the action. Signal-only and observe-only rules do not raise the decision score"
+        },
+        "strict": {
+          "title": "Strict termination",
+          "body": "On by default. Strict score accumulates separately with a default threshold of 90, never below the normal threshold, and stops the request without review"
+        }
+      },
+      "review": {
+        "title": "Model review",
+        "intro": "Off by default. Local policy still applies when it is off",
+        "scope": {
+          "title": "Scope",
+          "body": "Local candidates reviews only locally matched requests, all requests reviews every request. Conversation locks and strict termination come first"
+        },
+        "format": {
+          "title": "API format",
+          "body": "Chat Completions carries origin markers, Moderations only scores current user text. The URL must be HTTPS or local HTTP and redirects are not followed"
+        },
+        "fail": {
+          "title": "Block on review failure",
+          "body": "When on, review failures reject the request. When off they pass, but existing local blocks stay"
+        },
+        "privacy": {
+          "title": "Privacy",
+          "body": "Codex content is sent as is to your review endpoint, Claude content is redacted first. The endpoint must be independent of the managed OAuth account pool"
+        }
+      },
+      "upstream": {
+        "title": "Upstream rejections and locks",
+        "terminal": {
+          "title": "Explicit policy rejections are final",
+          "body": "cyber_policy and content_policy_violation are not retried on another account and do not count as account failures. Timeouts, 429, quota and auth errors keep the provider scheduling"
+        },
+        "cyber": {
+          "title": "Cyber policy",
+          "body": "cyber_policy is not retried on another account and does not count as an account failure. With conversation locks on, the conversation is locked. Overview and records show these rejections separately"
+        },
+        "lock": {
+          "title": "Conversation lock",
+          "body": "Scoped by client key, protocol and conversation, and pins the current text fingerprint. Without a conversation identity only replays of the same request are blocked, never the whole key. Release it in risk profiles"
+        },
+        "refusal": {
+          "title": "Model refusal",
+          "body": "The model own refusal is delivered as usual and only recorded as learning feedback, without a lock"
+        }
+      },
+      "learning": {
+        "title": "Learning review and publishing",
+        "intro": "Generating and publishing are separate. A model cannot publish rules",
+        "evidence": {
+          "title": "Upstream rejection",
+          "body": "Redacted evidence is recorded"
+        },
+        "draft": {
+          "title": "Draft",
+          "body": "Written by hand or generated by a model"
+        },
+        "audit": {
+          "title": "Human review",
+          "body": "Edit the draft and add a display name and description"
+        },
+        "publish": {
+          "title": "Publish",
+          "body": "Shared by Codex and Claude"
+        },
+        "note": "Only complete redacted evidence can call the learning model. Changing a published pattern requires disabling it first, while the name and description can be edited directly. Up to 256 custom rules can be enabled, and published rules stay when evidence expires"
+      },
+      "reading": {
+        "title": "Reading records and profiles",
+        "records": {
+          "title": "Records",
+          "body": "One row per request with the decision summary only, never the original text. A request reuses its verdict by final body and policy fingerprint, and is reassessed when the content changes"
+        },
+        "profiles": {
+          "title": "Risk profiles",
+          "body": "Request facts per key and protocol over the last 30 days, with no second scoring system and no automatic key bans. History and tool matches are not user violations"
+        }
+      },
+      "coverage": {
+        "title": "Coverage and privacy",
+        "text": "Review covers plain text. Images, binaries and signed history are marked as text-only coverage, not content recognition, and unexpected executable text counts as incomplete coverage. Records and learning evidence follow request retention while published rules stay. The page never writes keys, drafts or raw prompts to browser storage"
+      },
+      "faq": {
+        "title": "FAQ",
+        "missing": {
+          "title": "Does a missing summary mean the request passed",
+          "body": "No. Summaries are best effort and go missing when review is off or a write fails"
+        },
+        "queue": {
+          "title": "Are write failures specific to this module",
+          "body": "No. They cover the shared gateway queue since the process started and only show up when drops or failures happen"
+        },
+        "redaction": {
+          "title": "Is Claude still redacted with review off",
+          "body": "Yes. Turning review off stops local decisions and feedback, Claude redaction runs independently"
+        }
+      }
+    },
+    "platform": "Platform"
   },
   "claude": {
     "clientProfile": {
@@ -299,7 +575,7 @@
     "stages": {
       "privacy_ready": "Privacy readiness",
       "selection": "Account selection / wait",
-      "prompt_guard": "Prompt review",
+      "prompt_guard": "Content Guard",
       "redaction": "Request redaction",
       "credential": "Credential read",
       "upstream": "Upstream headers",

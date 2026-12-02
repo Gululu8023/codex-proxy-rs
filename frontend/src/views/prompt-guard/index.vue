@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ZPageHeader, ZSegmented, ZSelect } from '@codex-proxy/ui'
-import { BookOpen, Fingerprint, GraduationCap, ListChecks, ScrollText, SlidersHorizontal } from '@lucide/vue'
+import { BookOpen, Fingerprint, GraduationCap, LayoutGrid, ListChecks, ScrollText } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -10,7 +10,7 @@ const { t } = useI18n({ useScope: 'global' })
 const route = useRoute()
 const router = useRouter()
 const sections = computed(() => ([
-  ['overview', SlidersHorizontal],
+  ['overview', LayoutGrid],
   ['records', ScrollText],
   ['profiles', Fingerprint],
   ['policy', ListChecks],

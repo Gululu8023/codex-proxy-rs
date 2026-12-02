@@ -537,6 +537,8 @@ pub struct ResponsesSseFailure {
     pub upstream_message: Option<String>,
     /// 上游显式错误类型；不从业务码推导
     pub upstream_type: Option<String>,
+    /// Codex 独立策略字段，HTTP 和流式反馈使用同一结构化分类。
+    pub codex_error_info: Option<String>,
     /// 上游显式状态码；不从业务码或错误类型推导
     pub explicit_status_code: Option<u16>,
     pub(crate) usage_limit: UsageLimitWindow,
@@ -578,6 +580,7 @@ impl ResponsesSseFailure {
             upstream_code: failure_code(value),
             upstream_message: failure_message(value),
             upstream_type: failure_type(value),
+            codex_error_info: failure_codex_error_info(value),
             explicit_status_code: failure_explicit_status_code(value),
             usage_limit: UsageLimitWindow::from_payload(value),
             retry_after_seconds: events::retry_after_seconds_from_value(value),
@@ -620,6 +623,15 @@ fn failure_type(value: &Value) -> Option<String> {
         .and_then(|error| error.get("type"))
         .and_then(Value::as_str)
         .map(ToString::to_string)
+}
+
+pub(crate) fn failure_codex_error_info(value: &Value) -> Option<String> {
+    value
+        .pointer("/response/error/codex_error_info")
+        .or_else(|| value.pointer("/error/codex_error_info"))
+        .or_else(|| value.get("codex_error_info"))
+        .and_then(Value::as_str)
+        .map(str::to_owned)
 }
 
 fn failure_explicit_status_code(value: &Value) -> Option<u16> {

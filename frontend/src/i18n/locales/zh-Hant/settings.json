@@ -658,7 +658,7 @@
       "saveChanges": "保存基礎設置"
     },
     "promptGuard": {
-      "enabled": "啟用 Prompt 審查",
+      "enabled": "啟用 內容審查",
       "disabled": "已關閉",
       "ready": "本機規則與候選複審已設定",
       "candidate_review_unavailable": "尚未設定複審節點，可疑請求將被攔截",

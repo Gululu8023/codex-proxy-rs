@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import type { GuardAssessment } from '@/api/modules/claude'
+import type { GuardAssessment, GuardPolicy } from '@/api/modules/claude'
 import { ZButton, ZCard, ZSelect, ZTextarea } from '@codex-proxy/ui'
 import { computed, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { evaluateGuard } from '@/api/modules/claude'
 import { useRequestState } from '@/composables/useRequestState'
+import GuardActionCell from './GuardActionCell.vue'
+import GuardHelp from './GuardHelp.vue'
+import GuardHitCell from './GuardHitCell.vue'
 
+defineProps<{ rules: Map<string, GuardPolicy['rules'][number]> }>()
 const { t } = useI18n({ useScope: 'global' })
 const text = ref('')
 const origin = ref('current_user')
@@ -35,22 +39,25 @@ async function evaluate() {
 </script>
 
 <template>
-  <ZCard :title="t('guard.flow.evaluate')" :description="t('guard.flow.evaluateHelp')">
+  <ZCard>
+    <template #title>
+      <span class="flex items-center gap-1">{{ t('guard.flow.evaluate') }}<GuardHelp :label="t('guard.flow.evaluate')" :text="t('guard.flow.evaluateHelp')" /></span>
+    </template>
     <div class="space-y-3">
-      <div class="grid max-w-xs gap-1.5">
-        <span class="text-z-sm text-z-text-secondary">{{ t('guard.origin') }}</span><ZSelect v-model="origin" :options="origins" :aria-label="t('guard.origin')" />
+      <div class="flex min-w-0 flex-wrap items-start gap-2.5">
+        <ZSelect v-model="origin" :options="origins" :aria-label="t('guard.origin')" class="w-36" />
+        <ZTextarea v-model="text" :rows="1" :autosize="{ minRows: 1, maxRows: 8 }" maxlength="262144" :spellcheck="false" :placeholder="t('guard.flow.evaluationText')" :aria-label="t('guard.flow.evaluationText')" class="min-w-48 flex-1 font-mono" />
+        <ZButton type="primary" :loading="loading" :disabled="!text.trim()" @click="evaluate">
+          {{ t('guard.flow.evaluateAction') }}
+        </ZButton>
       </div>
-      <ZTextarea v-model="text" :autosize="{ minRows: 3, maxRows: 12 }" maxlength="262144" :spellcheck="false" :aria-label="t('guard.flow.evaluationText')" class="font-mono" />
-      <ZButton :loading="loading" :disabled="!text.trim()" @click="evaluate">
-        {{ t('guard.flow.evaluate') }}
-      </ZButton>
       <p v-if="error" role="alert" class="text-z-error-text">
         {{ error }}
       </p>
-      <div v-if="result" class="space-y-2 text-z-sm">
-        <p>{{ t(`guard.action.${result.action}`) }} · {{ t('guard.decisionScore') }} {{ result.decisionScore }} · {{ t('guard.auditScore') }} {{ result.auditScore }}</p>
-        <p>{{ t('guard.would', { action: t(`guard.action.${result.wouldAction}`) }) }}</p>
-        <pre class="max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-z bg-z-fill-quaternary p-3 text-z-xs">{{ JSON.stringify(result.hits, null, 2) }}</pre>
+      <div v-if="result" class="flex flex-wrap items-center gap-3 border-t border-z-border pt-3 text-z-sm">
+        <GuardActionCell :assessment="result" />
+        <span class="text-z-text-secondary">{{ t('guard.decisionScore') }} <b class="font-mono text-z-text">{{ result.decisionScore }}</b> · {{ t('guard.auditScore') }} <b class="font-mono text-z-text">{{ result.auditScore }}</b></span>
+        <GuardHitCell :assessment="result" :rules="rules" />
       </div>
     </div>
   </ZCard>

@@ -95,15 +95,15 @@
       "pending": "Pending check",
       "pendingDescription": "Official releases have not been checked yet",
       "verifiedAt": "Profile verified: {verifiedAt}",
+      "notVerified": "Profile verified: not yet",
       "checkedAt": "Release checked: {checkedAt}",
-      "clientId": "Client ID",
+      "clientId": "Client identifier",
       "title": "Default upstream identity",
       "provider": "Upstream platform",
       "empty": "No request identity available",
       "attributes": "Request identity details",
       "authProtocol": "Authentication protocol",
-      "emulatedEnvironment": "Emulated environment",
-      "environment": "Environment"
+      "emulatedEnvironment": "Emulated environment"
     },
     "health": {
       "title": "Request health",

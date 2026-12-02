@@ -510,6 +510,7 @@ fn only_explicit_revocation_or_ban_changes_credential_state() {
         ),
     ] {
         let fields = UpstreamFailureFields {
+            codex_error_info: None,
             status: Some(status),
             code: code.map(str::to_owned),
             error_type: Some(kind.into()),

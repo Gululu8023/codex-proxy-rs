@@ -32,6 +32,7 @@ mod health;
 mod observability;
 mod ops_events;
 mod pricing;
+mod prompt_guard;
 mod provider_accounts;
 mod proxies;
 mod query_budget;

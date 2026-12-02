@@ -92,7 +92,7 @@ const sparklineOption = computed<EChartsOption | null>(() => {
       >
         <component :is="metric.icon" :size="18" />
       </ZMotionIcon>
-      <span class="mt-1 text-z leading-[1.15] font-emphasis text-z-text-secondary">{{ metric.title }}</span>
+      <span class="mt-1 inline-flex items-center gap-1 text-z leading-[1.15] font-emphasis text-z-text-secondary">{{ metric.title }}<slot name="title-suffix" /></span>
     </div>
 
     <div class="mt-3.25 flex h-7.75 items-end gap-2">

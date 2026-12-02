@@ -37,6 +37,16 @@ fn filter(query: &mut QueryBuilder<Postgres>, input: &PromptGuardQuery) {
             }
         }
     }
+    if let Some(code) = &input.upstream_policy {
+        if code == "any" {
+            // 缺字段与 JSON null 都不代表上游拒绝，与画像使用同一口径。
+            query.push(" and prompt_guard_summary->'upstreamPolicy' is not null and prompt_guard_summary->'upstreamPolicy' <> 'null'::jsonb");
+        } else {
+            query
+                .push(" and prompt_guard_summary->'upstreamPolicy'->>'code' = ")
+                .push_bind(code.clone());
+        }
+    }
     if let Some(value) = &input.category {
         query.push(" and exists (select 1 from jsonb_array_elements(prompt_guard_summary->'categories') category where category->>'category' = ")
             .push_bind(value.clone()).push(")");
@@ -64,13 +74,13 @@ pub(crate) async fn prompt_guard_records(
     // 一次数据库语句保证列表和计数来自同一快照；按根请求 ID 计数，重试不会重复。
     // 计数中间集仅保留标量；完整命中摘要只为本页读取，避免宽时间查询物化全部 JSON。
     let mut query = QueryBuilder::<Postgres>::new(
-        "with filtered as materialized (select id, started_at, (prompt_guard_summary is not null) as recorded, prompt_guard_action, prompt_guard_mode, prompt_guard_summary->>'wouldAction' as would_action, case when prompt_guard_review_result is not null then greatest(0, (prompt_guard_summary->>'totalMs')::bigint - (prompt_guard_summary->>'localMs')::bigint) end as review_ms",
+        "with filtered as materialized (select id, started_at, (prompt_guard_summary is not null) as recorded, prompt_guard_action, prompt_guard_mode, prompt_guard_summary->>'wouldAction' as would_action, (prompt_guard_summary->'upstreamPolicy' is not null and prompt_guard_summary->'upstreamPolicy' <> 'null'::jsonb) as upstream_rejected, prompt_guard_summary->'upstreamPolicy'->>'code' as upstream_policy_code, case when prompt_guard_review_result is not null then greatest(0, (prompt_guard_summary->>'totalMs')::bigint - (prompt_guard_summary->>'localMs')::bigint) end as review_ms",
     );
     filter(&mut query, &input);
     query.push("), page_ids as (select id from filtered order by started_at desc, id desc limit ")
         .push_bind(i64::from(input.page_size)).push(" offset ")
         .push_bind(i64::from(input.page - 1) * i64::from(input.page_size))
-        .push("), page as (select o.id, o.started_at, o.client_api_key_ref, o.protocol, o.requested_model_id, o.outcome, o.prompt_guard_summary from model_request_observations o join page_ids using(id)) select count(*)::bigint as total,
+        .push("), page as (select o.id, o.started_at, o.client_api_key_ref, k.name as client_key_name, o.protocol, o.requested_model_id, o.outcome, o.prompt_guard_summary from model_request_observations o join page_ids using(id) left join client_api_keys k on k.id=o.client_api_key_ref) select count(*)::bigint as total,
             count(*) filter(where recorded)::bigint as recorded,
             count(*) filter(where not recorded)::bigint as missing,
             count(*) filter(where prompt_guard_action = 'allow')::bigint as allowed,
@@ -82,6 +92,8 @@ pub(crate) async fn prompt_guard_records(
             avg(review_ms)::double precision as average_review_ms,
             count(*) filter(where prompt_guard_action = 'cancelled')::bigint as cancelled,
             count(*) filter(where prompt_guard_action = 'disabled')::bigint as disabled,
+            count(*) filter(where upstream_rejected)::bigint as upstream_rejected,
+            count(*) filter(where upstream_policy_code = 'cyber_policy')::bigint as cyber_policy,
             coalesce((select jsonb_agg(to_jsonb(page) order by started_at desc, id desc) from page), '[]'::jsonb) as items from filtered");
     let row = query
         .build()
@@ -102,14 +114,17 @@ pub(crate) async fn prompt_guard_records(
         average_review_ms: get(&row, "average_review_ms")?,
         cancelled: count("cancelled")?,
         disabled: count("disabled")?,
+        upstream_rejected: count("upstream_rejected")?,
+        cyber_policy: count("cyber_policy")?,
     };
     #[derive(serde::Deserialize)]
     struct Record {
         id: String,
         started_at: DateTime<Utc>,
         client_api_key_ref: String,
+        client_key_name: Option<String>,
         protocol: Option<String>,
-        requested_model_id: String,
+        requested_model_id: Option<String>,
         outcome: String,
         prompt_guard_summary: Option<gateway_core::engine::prompt_guard::PromptGuardAssessment>,
     }
@@ -122,6 +137,7 @@ pub(crate) async fn prompt_guard_records(
                 request_id: r.id,
                 started_at: r.started_at,
                 client_key_id: r.client_api_key_ref,
+                client_key_name: r.client_key_name,
                 protocol: r.protocol,
                 model: r.requested_model_id,
                 outcome: r.outcome,

@@ -44,6 +44,7 @@ export function useGuardCategoryCatalog() {
   }
   onMounted(load)
   return {
+    catalog,
     error: request.error,
     options: computed(() => [
       ...executing.value,

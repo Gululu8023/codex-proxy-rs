@@ -46,6 +46,7 @@ pub struct CodexCanonicalDecoder {
     response_id: Option<String>,
     started: bool,
     completed: bool,
+    refusal_seen: bool,
     content: BTreeMap<u32, ContentKind>,
     tool_arguments_seen: BTreeSet<u32>,
     text_output_seen: BTreeSet<u32>,
@@ -59,6 +60,12 @@ pub struct CodexCanonicalDecoder {
     web_search_pricing: Option<WebSearchPricing>,
     timing_signals: ResponseEventSignals,
     raw_sse_passthrough: bool,
+}
+
+fn has_refusal_content(item: &Value) -> bool {
+    item["content"]
+        .as_array()
+        .is_some_and(|parts| parts.iter().any(|part| part["type"] == "refusal"))
 }
 
 /// 上游 Responses 事件的两类失败：协议损坏，或上游明确报告业务失败
@@ -156,6 +163,7 @@ impl CodexCanonicalDecoder {
             response_id: None,
             started: false,
             completed: false,
+            refusal_seen: false,
             content: BTreeMap::new(),
             tool_arguments_seen: BTreeSet::new(),
             text_output_seen: BTreeSet::new(),
@@ -171,6 +179,11 @@ impl CodexCanonicalDecoder {
             timing_signals: ResponseEventSignals::default(),
             raw_sse_passthrough: false,
         }
+    }
+
+    /// 普通拒绝在正常终态才消费，后续明确策略失败优先使用同一请求的反馈材料。
+    pub fn take_completed_refusal(&mut self) -> bool {
+        self.completed && std::mem::take(&mut self.refusal_seen)
     }
 
     /// 只旁路保存已解析的终态用量，不改变 wire 或计费事件
@@ -519,6 +532,20 @@ impl CodexCanonicalDecoder {
         if self.completed {
             return Ok(());
         }
+
+        self.refusal_seen |= match event_type {
+            "response.refusal.delta" | "response.refusal.done" => true,
+            "response.content_part.added" | "response.content_part.done" => {
+                value["part"]["type"] == "refusal"
+            }
+            "response.output_item.added" | "response.output_item.done" => {
+                has_refusal_content(&value["item"])
+            }
+            "response.completed" | "response.incomplete" => value["response"]["output"]
+                .as_array()
+                .is_some_and(|items| items.iter().any(has_refusal_content)),
+            _ => false,
+        };
 
         match event_type {
             "response.created" | "response.in_progress" => self.start(value, output),

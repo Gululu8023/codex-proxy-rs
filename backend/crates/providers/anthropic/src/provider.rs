@@ -1010,7 +1010,7 @@ impl Provider for AnthropicProvider {
                 let bytes = read_body(&mut response, &execution_context).await?;
                 let scope = crate::quota::error_scope(status, response.headers(), &bytes);
                 let raw_error = serde_json::from_slice::<Value>(&bytes).ok();
-                let raw_fields = gateway_core::upstream::UpstreamFailureFields { status:Some(status),
+                let raw_fields = gateway_core::upstream::UpstreamFailureFields { status:Some(status), codex_error_info: None,
                     code:raw_error.as_ref().and_then(|value|value["error"]["code"].as_str()).map(str::to_owned),
                     error_type:raw_error.as_ref().and_then(|value|value["error"]["type"].as_str()).map(str::to_owned),
                     message:raw_error.as_ref().and_then(|value|value["error"]["message"].as_str()).map(str::to_owned) };
@@ -1175,6 +1175,7 @@ impl Provider for AnthropicProvider {
                                 let (kind, scope) = stream_error_classification(value["error"]["type"].as_str());
                                 Err(sent(kind).with_diagnostic(gateway_core::error::ProviderDiagnostic::new("Anthropic SSE error").with_classification("anthropic_upstream", scope))
                                     .with_upstream_failure_fields(gateway_core::upstream::UpstreamFailureFields {
+                                        codex_error_info: None,
                                         status: Some(status), code: value["error"]["code"].as_str().map(str::to_owned),
                                         error_type: value["error"]["type"].as_str().map(str::to_owned),
                                         message: value["error"]["message"].as_str().map(str::to_owned),

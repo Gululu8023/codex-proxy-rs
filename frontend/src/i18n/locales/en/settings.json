@@ -658,7 +658,7 @@
       "saveChanges": "Save"
     },
     "promptGuard": {
-      "enabled": "Enable prompt review",
+      "enabled": "Enable Content Guard",
       "disabled": "Disabled",
       "ready": "Local rules and candidate review enabled",
       "candidate_review_unavailable": "Review node not configured: suspicious requests are blocked",

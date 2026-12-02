@@ -7,6 +7,9 @@ mod normalize;
 mod projection;
 mod rules;
 
+#[cfg(test)]
+mod tests;
+
 use async_trait::async_trait;
 use envelope::Envelope;
 use gateway_admin::ports::prompt_guard::PromptGuardStore;

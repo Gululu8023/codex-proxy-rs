@@ -147,6 +147,7 @@ impl CodexUpstreamFailure {
                 status: failure.explicit_status_code,
                 code: failure.upstream_code.clone(),
                 error_type: failure.upstream_type.clone(),
+                codex_error_info: failure.codex_error_info.clone(),
                 message: failure.upstream_message.clone(),
             },
             code: failure.upstream_code.clone(),
@@ -257,6 +258,7 @@ impl ParsedUpstreamError {
                     status: None,
                     code: None,
                     error_type: None,
+                    codex_error_info: None,
                     message: None,
                 },
                 code: None,
@@ -270,6 +272,7 @@ impl ParsedUpstreamError {
         let code_value = error.get("code").or_else(|| value.get("code"));
         let upstream_fields = gateway_core::upstream::UpstreamFailureFields {
             status: None,
+            codex_error_info: super::protocol::responses::failure_codex_error_info(&value),
             code: code_value.and_then(Value::as_str).map(str::to_owned),
             error_type: error
                 .get("type")

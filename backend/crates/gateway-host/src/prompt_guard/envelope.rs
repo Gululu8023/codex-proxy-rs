@@ -68,6 +68,17 @@ impl Envelope {
         envelope.push(&text, origin);
         envelope
     }
+
+    pub fn from_current_blocks(blocks: &[String]) -> Self {
+        let mut envelope = Self {
+            source: "evidence".into(),
+            ..Self::default()
+        };
+        for text in blocks {
+            envelope.push(text, Origin::CurrentUser);
+        }
+        envelope
+    }
     pub fn extract(operation: &Operation) -> Result<Self, ()> {
         let body = operation.wire_body().map_err(|_| ())?;
         let value: Value = serde_json::from_slice(&body).map_err(|_| ())?;

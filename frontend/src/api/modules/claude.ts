@@ -85,15 +85,17 @@ export interface GuardRecord {
   startedAt: string
   startedAtDisplay: string | null
   clientKeyId: string
+  /** Key 的当前名称；Key 已删除时为 null，界面回退显示 ID */
+  clientKeyName: string | null
   protocol: string | null
-  model: string
+  model: string | null
   outcome: string
   assessment: GuardAssessment | null
 }
 export interface GuardPage {
   recordingHealth: { queuedItems: number, queuedBytes: number, droppedTotal: number, writeFailureTotal: number, persistedTotal: number } | null
   items: GuardRecord[]
-  summary: { total: number, recorded: number, missing: number, allowed: number, blocked: number, unavailable: number, coverageError: number, observed: number, observedHits: number, averageReviewMs: number | null, cancelled: number, disabled: number }
+  summary: { total: number, recorded: number, missing: number, allowed: number, blocked: number, unavailable: number, coverageError: number, observed: number, observedHits: number, averageReviewMs: number | null, cancelled: number, disabled: number, upstreamRejected: number, cyberPolicy: number }
   page: number
   pageSize: number
 }
@@ -105,6 +107,8 @@ export interface GuardQuery {
   requestId?: string
   protocol?: string
   action?: string
+  /** `any` 或具体上游拒绝码；省略时不筛选 */
+  upstreamPolicy?: string
   clientKeyId?: string
   model?: string
   mode?: string
@@ -124,10 +128,13 @@ export interface GuardPolicy {
   localTerminationEnabled: boolean
   executingCategories: string[]
   observingCategories: string[]
-  rules: { id: string, category: string, pattern: string, weight: number, signalOnly: boolean, observationOnly: boolean, localTermination: boolean, sources: string[], intentRequired: boolean, enabled: boolean, source: 'builtin' | 'custom', allPatterns: string[], anyPatterns: string[], excludePatterns: string[], authorizationExcludePatterns: string[] }[]
+  rules: { id: string, name?: string, summary?: string, category: string, pattern: string, weight: number, signalOnly: boolean, observationOnly: boolean, localTermination: boolean, sources: string[], intentRequired: boolean, enabled: boolean, source: 'builtin' | 'custom', allPatterns: string[], anyPatterns: string[], excludePatterns: string[], authorizationExcludePatterns: string[] }[]
 }
 export interface GuardRule {
   id: string
+  /** 管理员填写的显示名称，不随界面语言翻译；空字符串表示未填写 */
+  name: string
+  summary: string
   pattern: string
   category: string
   weight: number
@@ -153,14 +160,14 @@ export interface GuardCandidate {
 export interface GuardListQuery { page: number, pageSize: number, protocol?: string, status?: string }
 export interface GuardCandidatePage { items: GuardCandidate[], total: number, page: number, pageSize: number }
 export interface GuardProfiles {
-  items: { key: string, protocol: string, requests: number, blocked: number, warned: number, upstream_rejections: number, maximum_score: number | null, last_seen_at: string }[]
+  items: { key: string, client_key_name: string | null, protocol: string, requests: number, blocked: number, warned: number, upstream_rejections: number, cyber_policy_rejections: number, maximum_score: number | null, last_seen_at: string, last_seen_at_display: string | null }[]
   total: number
   page: number
   pageSize: number
   windowDays: number
 }
 export interface GuardLocks {
-  items: { id: number, revision: number, client_key_id: string, protocol: string, request_id: string, expires_at: string }[]
+  items: { id: number, revision: number, client_key_id: string, client_key_name: string | null, protocol: string, request_id: string, expires_at: string, expires_at_display: string | null }[]
   total: number
   page: number
   pageSize: number
@@ -175,6 +182,8 @@ export function evaluateGuard(data: { text: string, origin: string }, options: R
 }
 export const getGuardCandidates = (params: GuardListQuery, options: RequestOptions = {}) => request<GuardCandidatePage>({ url: '/api/admin/prompt-guard/candidates', params, ...options })
 export const saveGuardCandidate = (data: { id: number, revision: number, rule: GuardRule, rationale: string }) => request<GuardCandidate>({ url: '/api/admin/prompt-guard/candidates/save', method: 'POST', data })
+/** 已发布规则只改名称和说明；后端在同一事务内完成停用、更新与重新发布 */
+export const updateGuardRuleMetadata = (data: { id: number, revision: number, name: string, summary: string }) => request<GuardCandidate>({ url: '/api/admin/prompt-guard/candidates/metadata', method: 'POST', data })
 export const actOnGuardCandidate = (data: { id: number, revision: number, action: string }) => request<GuardCandidate>({ url: '/api/admin/prompt-guard/candidates/action', method: 'POST', data })
 export const getGuardProfiles = (params: GuardListQuery, options: RequestOptions = {}) => request<GuardProfiles>({ url: '/api/admin/prompt-guard/profiles', params, ...options })
 export const getGuardLocks = (params: GuardListQuery, options: RequestOptions = {}) => request<GuardLocks>({ url: '/api/admin/prompt-guard/locks', params, ...options })

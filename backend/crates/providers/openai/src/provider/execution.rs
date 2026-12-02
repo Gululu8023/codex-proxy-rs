@@ -1113,6 +1113,9 @@ pub(super) fn cold_response_stream(response: ColdResponse) -> EventStream {
                     (events, Some((error, semantic_output_seen)))
                 }
             };
+            if canonical_failure.is_none() && decoder.take_completed_refusal() {
+                context.observe_prompt_refusal().await;
+            }
             let metadata_merge = merge_response_metadata_updates(
                 response_metadata_updates.as_ref(),
                 &mut observation_state,
@@ -1258,6 +1261,9 @@ pub(super) fn cold_response_stream(response: ColdResponse) -> EventStream {
                 (events, Some((error, semantic_output_seen)))
             }
         };
+        if canonical_failure.is_none() && decoder.take_completed_refusal() {
+            context.observe_prompt_refusal().await;
+        }
         let terminal_failure = canonical_failure.map(|(error, semantic_output_seen)| {
             log_canonical_upstream_error(
                 UpstreamErrorLogContext::new(

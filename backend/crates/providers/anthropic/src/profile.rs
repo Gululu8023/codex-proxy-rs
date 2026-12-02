@@ -437,9 +437,10 @@ impl Profiles {
                 value
             }
         };
+        const PRODUCT: &str = "Claude Code";
         DashboardWireProfile {
             provider: crate::NAME.to_owned(),
-            product: "Claude Code".to_owned(),
+            product: PRODUCT.to_owned(),
             version: visible(effective.version.clone()),
             build: None,
             target: DashboardWireTarget {
@@ -452,7 +453,8 @@ impl Profiles {
             attributes: vec![
                 DashboardWireAttribute {
                     key: "client_identifier".to_owned(),
-                    value: visible(effective.entry),
+                    // 与 Codex 的「产品; 版本」写法对齐：产品名加 User-Agent 中的入口（cli、vscode 等）。
+                    value: visible(format!("{PRODUCT}; {}", effective.entry)),
                 },
                 DashboardWireAttribute {
                     key: "client_mode".to_owned(),

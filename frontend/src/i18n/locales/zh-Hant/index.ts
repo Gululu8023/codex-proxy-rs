@@ -5,6 +5,7 @@ import claude from './claude.json'
 import common from './common.json'
 import dashboard from './dashboard.json'
 import groups from './groups.json'
+import guardRules from './guardRules.json'
 import keys from './keys.json'
 import navigation from './navigation.json'
 import proxies from './proxies.json'
@@ -22,6 +23,7 @@ export default {
   ...common,
   ...dashboard,
   ...groups,
+  ...guardRules,
   ...keys,
   ...navigation,
   ...proxies,

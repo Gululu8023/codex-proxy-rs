@@ -2166,24 +2166,34 @@ Claude 与审查配置从通用设置更新中迁出，使用以下管理员接�
 | `GET /api/admin/claude/models?keyId=…` | 指定 Key 的有效原生模型集合；不存在 404、禁用 403、依赖不可用 503 |
 | `GET /api/admin/prompt-guard/settings` | `{configRevision, config, retentionDays}`，密钥只返回配置状态 |
 | `POST /api/admin/prompt-guard/settings/update` | `{configRevision, config}`，revision 冲突 409；密钥省略保留、空字符串清除 |
-| `GET /api/admin/prompt-guard/policy` | 当前规则版本与 `rulesRevision`、类别用途、阈值、表达式和启停状态 |
+| `GET /api/admin/prompt-guard/policy` | 当前规则版本与 `rulesRevision`、类别用途、阈值、表达式和启停状态；仅 `source=custom` 的规则包含字符串 `name`、`summary` |
 | `GET /api/admin/prompt-guard/records` | 根请求分页记录、同一查询快照的汇总及共享记录队列健康 |
 | `POST /api/admin/prompt-guard/evaluate` | `{text, origin}`；本地评估已保存配置，来源为 `current_user/history/system/tool_output`，不保存文本或调用上游 |
 | `GET /api/admin/prompt-guard/candidates` | `page/pageSize` 必填，可按 `protocol/status` 筛选；返回候选、脱敏证据及 revision |
 | `POST /api/admin/prompt-guard/candidates/save` | `{id, revision, rule, rationale}`；id=0 创建人工草稿，仅 pending/disabled 可编辑 |
 | `POST /api/admin/prompt-guard/candidates/action` | `{id, revision, action}`；支持 `generate/publish/dismiss/disable/reopen`，冲突返回 409 |
-| `GET /api/admin/prompt-guard/profiles` | `page/pageSize` 必填，可按协议筛选；最近30天根请求事实及最多100个活动锁事件，受请求保留期约束 |
+| `POST /api/admin/prompt-guard/candidates/metadata` | 必填 `{id, revision, name, summary}`；仅修改已发布规则的名称和说明，同事务停用、保存并重新发布，返回更新后的候选，冲突返回 409 |
+| `GET /api/admin/prompt-guard/profiles` | `page/pageSize` 必填，可按协议筛选；返回最近 30 天根请求画像，受请求保留期约束 |
+| `GET /api/admin/prompt-guard/locks` | `page/pageSize` 必填，可按协议筛选；活动锁按 Key、协议和请求事件合并分页，每页最多 100 项 |
 | `POST /api/admin/prompt-guard/locks/release` | `{id, revision}`；同一次拒绝的会话锁和指纹锁一起解除，操作同事务记审计 |
 
-记录查询必填 `start`、`end`、`page`、`pageSize`（1–100），可选 `requestId`、`clientKeyId`、`protocol`、`model`、`mode`、`action`、`category`、`origin`、`policyVersion`、`reviewResult`、`minScore`、`maxScore`。
+记录查询必填 `start`、`end`、`page`、`pageSize`（1–100），可选 `requestId`、`clientKeyId`、`protocol`、`model`、`mode`、`action`、`category`、`origin`、`policyVersion`、`reviewResult`、`upstreamPolicy`、`minScore`、`maxScore`。
 精确 `requestId` 查询不受页面时间窗限制，但已清理记录不会恢复；`action=missing` 查询缺失摘要。
+`upstreamPolicy` 省略表示不筛选；`any` 匹配 `upstreamPolicy` 既非 SQL NULL 也非 JSON null 的记录；具体码仅支持 `cyber_policy`、`content_policy_violation`、`refusal`，其余值返回 400。所有筛选与 `action` 等条件按 AND 组合。
+`summary.upstreamRejected` 按 `any` 条件计数，`summary.cyberPolicy` 按 `code=cyber_policy` 计数，均为非空数字；与其他汇总及列表在单条 SQL 的同一筛选集合上计算，覆盖全部匹配记录，不只计算当前页。
 来源过滤作用于最多 1024 条已保存命中，其余数量见 `omittedHits`；摘要不含原文与自由文本理由。
+记录中的 `model` 可为 `null`，表示请求未确定模型；界面显示未知，不以当前配置补造历史。
+记录项 `clientKeyName`、画像和活动锁项 `client_key_name` 均为当前 Key 名称或 `null`；分页后 LEFT JOIN，Key 硬删除后保留历史 ID，名称为 `null`，不使用历史名称快照补齐。
+画像项沿用 snake_case，`cyber_policy_rejections` 为最近 30 天 `code=cyber_policy` 的根请求数，非空数字；与 `upstream_rejections` 使用同一窗口，排除 running、disabled 和缺少 action 的记录。`requests` 只统计该窗口内有审查动作的根请求，排序保持上游拒绝数、阻断数、最近出现时间。画像响应不包含活动锁，锁状态通过独立 `/locks` 查询。画像项的 `last_seen_at_display` 与锁项的 `expires_at_display` 按部署时区格式化，与审查记录的 `startedAtDisplay` 相同。
 队列指标是整个网关进程启动以来的统计，不是 Prompt 专属计数；摘要写入可能失败，不保证与请求终态原子落盘。
 
-明确的 `cyber_policy` 或 `content_policy_violation` 不自动换号，也不归因为账号故障。反馈按根请求去重，候选按协议和当前文本指纹去重；仅完整脱敏证据可调用学习模型，产物始终是草稿。发布／停用规则更新全局规则代次，下一次评估读取新代次。`upstreamPolicy.recorded=false` 表示持久化未确认，锁状态应以画像页为准。已发布规则不会随证据过期被撤销。
+明确的 `cyber_policy` 或 `content_policy_violation`（包括 OpenAI 的结构化 `codex_error_info`）不自动换号，也不归因为账号故障。原生 Responses refusal 正常交付，在正常终态记录 `upstreamPolicy.code=refusal`，候选来源为 `upstream_refusal`，不建立会话锁。上游拒绝汇总包含上述三者，普通 refusal 不证明违反内容或网络安全策略。反馈按根请求去重，候选按协议和当前文本块指纹去重；仅完整脱敏证据可调用学习模型，产物始终是草稿。发布／停用规则更新全局规则代次，下一次评估读取新代次。`upstreamPolicy.recorded=false` 表示持久化未确认，锁状态以 `/locks` 为准。已发布规则不会随证据过期被撤销。
 
-候选状态为 `pending → published → disabled`，待审核项可 `dismiss`，已忽略项可 `reopen`。仅 pending/disabled 可编辑，已发布规则须先停用再修改；人工新建规则同样须发布后才生效。
-最多同时启用 256 条自定义规则，不能覆盖内置 ID 或发布匹配空串的规则。生成结果必须通过结构和正则校验并命中来源证据，表达式的泛化范围仍由管理员审核。
+候选状态为 `pending → published → disabled`，待审核项可 `dismiss`，已忽略项可 `reopen`。普通保存仅允许 pending/disabled，已发布规则的匹配内容须先停用再修改；人工新建规则同样须发布后才生效。
+候选的 `rule` 可为 `null`；非空规则包含字符串 `name`、`summary`，旧 JSON 缺字段时读出空字符串，显式 `null` 不接受。保存时先拒绝控制字符和换行（含 U+2028、U+2029），再去首尾空白；空字符串表示未填写。名称最多 40 个、说明最多 200 个 Unicode 标量值字符。模型生成不要求这两个字段，重新生成保留管理员已有名称和说明，不采用模型返回的展示信息。策略目录的内置规则不返回这两个字段，由界面语言包提供名称和说明。
+`candidates/metadata` 只接受 `id`、`revision`、`name`、`summary`，`id/revision` 须为正整数，两个展示字段均必填且为字符串；匹配内容和 rationale 保持不变。成功返回管理信封 `data` 为完整候选，`status=published`，候选 revision 推进 3 次，全局规则代次推进 2 次；状态不符或版本过期返回 409。停用、保存、重新发布及审计在一个事务提交，任何失败整体回滚，沿用 `rule/rationale` 和 `status:*` 审计字段。
+带展示字段的规则 JSON 不兼容旧后端的 `deny_unknown_fields`，前后端须同次发布，回退前需评估已保存的数据；不批量重新发布已有规则。
+最多同时启用 256 条自定义规则，不能覆盖内置 ID 或发布匹配空串的规则。生成结果必须通过结构和正则校验，并按运行时归一化、逐块匹配和有效计分规则命中来源证据，表达式的泛化范围仍由管理员审核。候选 `evidence` 保持文本预览；内部保留脱敏块边界。旧版完整拼接证据的 `evidenceQuality` 为 `legacy`，仅支持人工分析和编辑，不支持自动生成。
 候选保存、状态变更与解锁均携带 revision，过期返回 409；状态、规则代次及管理审计在同一事务提交。证据仅管理员可见，反馈与学习证据沿用 `usageRetentionDays` 清理，管理审计沿用审计保留期。
 
 `GET /api/key-usage/claude-models` 仅限 Key 浏览器会话，按服务端绑定身份返回目录，不接受客户端指定其他 Key ID，也不读取明文 Key。

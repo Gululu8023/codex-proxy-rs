@@ -95,15 +95,15 @@
       "pending": "待檢查",
       "pendingDescription": "尚未檢查官方發佈渠道",
       "verifiedAt": "畫像覈驗 {verifiedAt}",
+      "notVerified": "畫像覈驗 未覈驗",
       "checkedAt": "發佈檢查 {checkedAt}",
-      "clientId": "客戶端 ID",
+      "clientId": "客戶端標識",
       "title": "通用上游身份",
       "provider": "上游平臺",
       "empty": "暫無請求身份",
       "attributes": "請求身份組成",
       "authProtocol": "認證協議",
-      "emulatedEnvironment": "模擬運行環境",
-      "environment": "運行環境"
+      "emulatedEnvironment": "模擬運行環境"
     },
     "health": {
       "title": "請求健康時間線",

@@ -11,6 +11,50 @@ use provider_openai::transport::protocol::websocket::websocket_event_to_sse_fram
 use serde_json::json;
 
 #[test]
+fn prompt_guard_refusal_waits_for_terminal_and_preserves_wire() {
+    for websocket in [false, true] {
+        let mut decoder = CodexCanonicalDecoder::new("model").with_raw_sse_passthrough();
+        let refusal = json!({"type":"response.refusal.delta","output_index":0,"content_index":0,"delta":"declined"});
+        let completed = json!({"type":"response.completed","response":{"id":"refusal","output":[],"usage":{"input_tokens":4,"output_tokens":2}}});
+        for (value, terminal) in [(refusal, false), (completed, true)] {
+            let raw = value.to_string();
+            let frame = if websocket {
+                websocket_event_to_sse_frame(&raw).unwrap()
+            } else {
+                format!("data: {raw}\n\n")
+            };
+            let events = decoder.push(frame.as_bytes()).expect("refusal events");
+            assert!(
+                events
+                    .iter()
+                    .any(|event| event.wire_event().is_some_and(|wire| wire.data() == &value))
+            );
+            assert_eq!(decoder.take_completed_refusal(), terminal);
+            assert!(!decoder.take_completed_refusal());
+        }
+    }
+}
+
+#[test]
+fn prompt_guard_terminal_snapshot_detects_native_refusal() {
+    let mut decoder = CodexCanonicalDecoder::new("model");
+    decoder.push(format!("data: {}\n\n", json!({"type":"response.completed","response":{"id":"refusal","output":[{"type":"message","id":"msg","role":"assistant","content":[{"type":"refusal","refusal":"declined"}]}]}})).as_bytes()).expect("terminal snapshot");
+    assert!(decoder.take_completed_refusal());
+    assert!(!decoder.take_completed_refusal());
+}
+
+#[test]
+fn prompt_guard_explicit_failure_takes_priority_over_refusal() {
+    let mut decoder = CodexCanonicalDecoder::new("model");
+    decoder
+        .push(b"data: {\"type\":\"response.refusal.delta\",\"delta\":\"declined\"}\n\n")
+        .expect("refusal delta");
+    assert!(!decoder.take_completed_refusal());
+    assert!(matches!(decoder.push(b"data: {\"type\":\"response.failed\",\"response\":{\"error\":{\"code\":\"server_error\",\"codex_error_info\":\"cyber_policy\",\"message\":\"declined\"}}}\n\n"), CodexCanonicalOutcome::Failed(_)));
+    assert!(!decoder.take_completed_refusal());
+}
+
+#[test]
 fn diagnostic_usage_survives_large_terminal_events_without_changing_wire() {
     for websocket in [false, true] {
         for (cached, expected_state, expected_value) in [

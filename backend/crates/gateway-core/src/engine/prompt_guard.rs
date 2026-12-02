@@ -245,9 +245,13 @@ pub fn upstream_policy_code(error: &ProviderError) -> Option<&'static str> {
 pub fn upstream_policy_code_from_fields(
     fields: &crate::upstream::UpstreamFailureFields,
 ) -> Option<&'static str> {
-    for code in [fields.code.as_deref(), fields.error_type.as_deref()]
-        .into_iter()
-        .flatten()
+    for code in [
+        fields.codex_error_info.as_deref(),
+        fields.code.as_deref(),
+        fields.error_type.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
     {
         let code = code.trim();
         if code.eq_ignore_ascii_case("cyber_policy") {

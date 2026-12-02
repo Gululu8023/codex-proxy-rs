@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import type { GuardLocks, GuardProfiles } from '@/api/modules/claude'
 import { defineTableColumns, ZButton, ZCard, ZConfirmDialog, ZPagination, ZTable } from '@codex-proxy/ui'
+import { ChevronRight, LockOpen, RefreshCw } from '@lucide/vue'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getGuardLocks, getGuardProfiles, releaseGuardLock } from '@/api/modules/claude'
 import ProviderFilter from '@/components/ProviderFilter.vue'
 import { useRequestState } from '@/composables/useRequestState'
 import { GUARD_ACTIONS_TARGET } from './actions'
+import GuardHelp from './components/GuardHelp.vue'
+import GuardKeyCell from './components/GuardKeyCell.vue'
+import { useGuardDisplay } from './display'
 import { useGuardConfirm } from './useGuardConfirm'
 
 const { t } = useI18n({ useScope: 'global' })
 const { confirmOpen, confirmDescription, askConfirm, finishConfirm } = useGuardConfirm()
+const { protocolLabel } = useGuardDisplay()
 const request = useRequestState()
 const locksRequest = useRequestState()
 const mutation = useRequestState()
@@ -28,14 +33,15 @@ const columns = computed(() => defineTableColumns<GuardProfiles['items'][number]
   {
     key: 'key',
     label: t('guard.key'),
-    kind: 'mono',
+    kind: 'custom',
     size: '3xl',
   },
   {
     key: 'protocol',
-    label: t('common.providers.filter'),
+    label: t('guard.platform'),
     kind: 'custom',
-    size: 'lg',
+    size: 'md',
+    fixedWidth: true,
   },
   ...([
     'requests',
@@ -48,26 +54,43 @@ const columns = computed(() => defineTableColumns<GuardProfiles['items'][number]
     label: t(`guard.flow.profile.${key}`),
     kind: 'numeric' as const,
     size: 'md' as const,
+    fixedWidth: true,
   })),
+  {
+    key: 'last_seen_at',
+    label: t('guard.profiles.lastSeen'),
+    kind: 'datetime',
+    size: 'xl',
+    fixedWidth: true,
+    align: 'right',
+  },
+  {
+    key: 'records',
+    label: '',
+    kind: 'actions',
+    size: 'md',
+  },
 ]))
 const lockColumns = computed(() => defineTableColumns<GuardLocks['items'][number]>([
   {
     key: 'client_key_id',
     label: t('guard.key'),
-    kind: 'mono',
+    kind: 'custom',
     size: '3xl',
   },
   {
     key: 'protocol',
-    label: t('common.providers.filter'),
+    label: t('guard.platform'),
     kind: 'custom',
-    size: 'lg',
+    size: 'md',
+    fixedWidth: true,
   },
   {
     key: 'expires_at',
     label: t('guard.flow.expiresAt'),
-    kind: 'custom',
-    size: '2xl',
+    kind: 'datetime',
+    size: 'xl',
+    fixedWidth: true,
   },
   {
     key: 'request_id',
@@ -77,9 +100,9 @@ const lockColumns = computed(() => defineTableColumns<GuardLocks['items'][number
   },
   {
     key: 'actions',
-    label: t('guard.flow.release'),
+    label: '',
     kind: 'actions',
-    size: 'md',
+    size: 'lg',
   },
 ]))
 async function load() {
@@ -152,41 +175,78 @@ watch(lockPage, loadLocks, { immediate: true })
   <div class="grid min-w-0 gap-5">
     <Teleport defer :to="GUARD_ACTIONS_TARGET">
       <ZButton :loading="loading || locksLoading" @click="refresh">
+        <template #icon>
+          <RefreshCw class="size-4" />
+        </template>
         {{ t('common.actions.refresh') }}
       </ZButton>
     </Teleport>
     <div class="flex min-w-0 flex-wrap items-center gap-3">
-      <span class="text-z-sm text-z-text-secondary">{{ t('common.providers.filter') }}</span><ProviderFilter v-model="provider" :disabled="saving" />
+      <ProviderFilter v-model="provider" :disabled="saving" />
     </div>
     <p v-if="error || mutationError" role="alert" class="text-z-error-text">
       {{ error || mutationError }}
     </p>
-    <ZCard :title="t('guard.tabs.profiles')" :description="t('guard.flow.profileHelp')">
+    <ZCard>
+      <template #title>
+        <span class="flex items-center gap-1">{{ t('guard.lists.profiles') }}<GuardHelp :label="t('guard.lists.profiles')" :text="t('guard.flow.profileHelp')" /></span>
+      </template>
       <ZTable :key="provider" :columns="columns" :data="data?.items ?? []" :loading="loading" :empty-text="error || t('integration.empty')">
+        <template #key="{ row }">
+          <GuardKeyCell :id="row.key" :name="row.client_key_name" />
+        </template>
         <template #protocol="{ row }">
-          {{ row.protocol === 'anthropic' ? 'Claude' : 'Codex' }}
+          {{ protocolLabel(row.protocol) }}
+        </template>
+        <template #blocked="{ row }">
+          <span :class="row.blocked ? 'text-z-error-text' : 'text-z-text-tertiary'">{{ row.blocked }}</span>
+        </template>
+        <!-- 上游拒绝含模型拒答；第二行单独给出网络安全策略拒绝次数。 -->
+        <template #upstream_rejections="{ row }">
+          <span class="block" :class="row.upstream_rejections ? 'text-z-error-text' : 'text-z-text-tertiary'">{{ row.upstream_rejections }}</span>
+          <span class="block text-z-xs text-z-text-tertiary">{{ t('guard.profiles.cyber', { count: row.cyber_policy_rejections }) }}</span>
+        </template>
+        <template #maximum_score="{ row }">
+          {{ row.maximum_score ?? '—' }}
+        </template>
+        <template #last_seen_at="{ row }">
+          {{ row.last_seen_at_display ?? '—' }}
+        </template>
+        <template #records="{ row }">
+          <RouterLink :to="{ path: '/prompt-guard/records', query: { clientKeyId: row.key, protocol: row.protocol, hours: String(data?.windowDays ? data.windowDays * 24 : 720) } }" class="inline-flex items-center gap-0.5 text-z-primary">
+            {{ t('guard.overview.viewRecords') }}<ChevronRight class="size-4" />
+          </RouterLink>
         </template>
       </ZTable>
       <ZPagination v-if="data" :current-page="page" :page-size="pageSize" :total="data.total" :page-sizes="[25, 50, 100]" :disabled="loading" @current-change="page = $event" @size-change="pageSize = $event" />
     </ZCard>
-    <ZCard :title="t('guard.flow.locks')" :description="t('guard.flow.locksHelp')">
+    <ZCard>
+      <template #title>
+        <span class="flex items-center gap-1">{{ t('guard.flow.locks') }}<GuardHelp :label="t('guard.flow.locks')" :text="t('guard.flow.locksHelp')" /></span>
+      </template>
       <p v-if="locksError" role="alert" class="mb-3 text-z-error-text">
         {{ locksError }}
       </p>
       <ZTable :key="provider" :columns="lockColumns" :data="locks?.items ?? []" :loading="locksLoading" :empty-text="locksError || t('integration.empty')">
+        <template #client_key_id="{ row }">
+          <GuardKeyCell :id="row.client_key_id" :name="row.client_key_name" />
+        </template>
         <template #protocol="{ row }">
-          {{ row.protocol === 'anthropic' ? 'Claude' : 'Codex' }}
+          {{ protocolLabel(row.protocol) }}
         </template>
         <template #expires_at="{ row }">
-          {{ new Date(row.expires_at).toLocaleString() }}
+          {{ row.expires_at_display ?? '—' }}
         </template>
         <template #request_id="{ row }">
-          <RouterLink :to="{ path: '/prompt-guard/records', query: { requestId: row.request_id } }" class="text-z-primary">
+          <RouterLink :to="{ path: '/prompt-guard/records', query: { requestId: row.request_id } }" class="block truncate font-mono text-z-sm text-z-primary" :title="row.request_id">
             {{ row.request_id }}
           </RouterLink>
         </template>
         <template #actions="{ row }">
           <ZButton size="small" :disabled="saving" @click="release(row)">
+            <template #icon>
+              <LockOpen class="size-3.5" />
+            </template>
             {{ t('guard.flow.release') }}
           </ZButton>
         </template>

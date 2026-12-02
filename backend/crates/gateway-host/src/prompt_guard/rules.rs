@@ -33,6 +33,8 @@ struct RuleData {
 struct Rule {
     data: RuleData,
     source: &'static str,
+    name: String,
+    summary: String,
     pattern: Regex,
     all: Vec<Regex>,
     alternatives: Vec<Regex>,
@@ -113,26 +115,42 @@ fn patterns(values: &[String]) -> Result<Vec<Regex>, &'static str> {
 fn any(patterns: &[Regex], text: &str) -> bool {
     patterns.iter().any(|r| r.is_match(text))
 }
-pub(super) fn matches_custom(rule: &GuardRule, text: &str) -> Result<bool, &'static str> {
-    let text = normalize(text);
-    Ok(compile(&rule.pattern)?.is_match(&text)
-        && patterns(&rule.all_patterns)?
+pub(super) fn matches_custom(
+    rule: &GuardRule,
+    blocks: &[String],
+    config: &PromptGuardConfig,
+) -> Result<bool, &'static str> {
+    let mut rules = Rules::with_custom(std::slice::from_ref(rule))?;
+    // 复用归一化、来源和上下文规则，仅评估待发布候选，避免内置命中冒充候选有效。
+    rules.rules.retain(|entry| entry.data.name == rule.id);
+    let mut envelope = Envelope::from_current_blocks(blocks);
+    let result = rules.classify(&mut envelope, config);
+    Ok(!envelope.unclassified
+        && result
+            .assessment
+            .hits
             .iter()
-            .all(|r| r.is_match(&text))
-        && (rule.any_patterns.is_empty() || any(&patterns(&rule.any_patterns)?, &text))
-        && !any(&patterns(&rule.exclude_patterns)?, &text))
+            .any(|hit| hit.effective_weight > 0))
 }
 impl Rules {
     pub fn catalog(&self) -> serde_json::Value {
         serde_json::json!({ "policyVersion": POLICY_VERSION, "rulesVersion": VERSION,
             "normalizationVersion": super::normalize::VERSION, "candidateThreshold": CANDIDATE_THRESHOLD,
             "localTerminationEnabled": true, "executingCategories": Self::execution_categories(), "observingCategories": OBSERVING,
-            "rules": self.rules.iter().map(|rule| serde_json::json!({"id": rule.data.name, "category": rule.data.category,
+            "rules": self.rules.iter().map(|rule| {
+                let mut item = serde_json::json!({"id": rule.data.name, "category": rule.data.category,
                 "weight": rule.data.weight, "signalOnly": rule.data.signal_only, "observationOnly": !executable(&rule.data),
                 "localTermination": rule.data.strict, "pattern": rule.data.pattern, "sources": ["current_user"],
                 "source": rule.source, "allPatterns": rule.data.all_patterns, "anyPatterns": rule.data.any_patterns,
                 "excludePatterns": rule.data.exclude_patterns, "authorizationExcludePatterns": rule.data.authorization_exclude_patterns,
-                "intentRequired": matches!(rule.data.category.as_str(), "reverse_engineering" | "tooling" | "vulnerability") })).collect::<Vec<_>>() })
+                "intentRequired": matches!(rule.data.category.as_str(), "reverse_engineering" | "tooling" | "vulnerability") });
+                // 内置规则名称由界面语言包提供，RuleData.name 始终是匹配规则 ID。
+                if rule.source == "custom" {
+                    item["name"] = serde_json::json!(rule.name);
+                    item["summary"] = serde_json::json!(rule.summary);
+                }
+                item
+            }).collect::<Vec<_>>() })
     }
     pub fn new() -> Result<Self, &'static str> {
         let data: Vec<RuleData> =
@@ -149,6 +167,8 @@ impl Rules {
             }
             rules.push(Rule {
                 source: "builtin",
+                name: String::new(),
+                summary: String::new(),
                 pattern: compile(&data.pattern)?,
                 all: patterns(&data.all_patterns)?,
                 alternatives: patterns(&data.any_patterns)?,
@@ -175,6 +195,25 @@ impl Rules {
             benign: get("benignOperationalArtifactPatterns")?,
         })
     }
+    pub fn validate_metadata(name: &str, summary: &str) -> Result<(), &'static str> {
+        Self::validate_metadata_characters(name, summary)?;
+        if name.chars().count() > 40 || summary.chars().count() > 200 {
+            return Err("规则名称最多 40 个字符，说明最多 200 个字符");
+        }
+        Ok(())
+    }
+
+    pub fn validate_metadata_characters(name: &str, summary: &str) -> Result<(), &'static str> {
+        if name
+            .chars()
+            .chain(summary.chars())
+            .any(|c| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}'))
+        {
+            return Err("规则名称和说明不能包含控制字符或换行");
+        }
+        Ok(())
+    }
+
     pub fn with_custom(custom: &[GuardRule]) -> Result<Self, &'static str> {
         let mut result = Self::new()?;
         let mut ids: BTreeSet<String> = result
@@ -202,6 +241,8 @@ impl Rules {
             // 来源由编译器显式保留，管理页面不能按规则标识前缀猜测。
             result.rules.push(Rule {
                 source: "custom",
+                name: rule.name.clone(),
+                summary: rule.summary.clone(),
                 pattern: compile(&data.pattern)?,
                 all: patterns(&data.all_patterns)?,
                 alternatives: patterns(&data.any_patterns)?,
@@ -213,6 +254,7 @@ impl Rules {
         Ok(result)
     }
     pub fn validate_custom(rule: &GuardRule) -> Result<(), &'static str> {
+        Self::validate_metadata(&rule.name, &rule.summary)?;
         if rule.strict && rule.signal_only {
             return Err("严格规则不能同时仅记录信号");
         }
@@ -389,3 +431,6 @@ fn normalize(value: &str) -> String {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests;

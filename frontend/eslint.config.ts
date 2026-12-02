@@ -144,9 +144,13 @@ export default antfu(
             '/^guard\\.flow\\.moderationCategory\\.[^.]+$/',
             // 审查详情、策略选项与帮助章节在 v-for 或选项列表中拼接键。
             '/^guard\\.(rawScore|signalScore|auditScore|decisionScore|localMs|totalMs|evaluationCount|reuseCount)$/',
-            '/^guard\\.layout\\.(enabled|disabled|builtin|custom|local|review|upstream|learning|coverage|retention)$/',
+            '/^guard\\.layout\\.(enabled|disabled|builtin|custom)$/',
             '/^guard\\.flow\\.(allPatterns|anyPatterns|excludePatterns)$/',
-            '/^guard\\.flow\\.(local|scope|origin|profile|status|help)\\.[^.]+$/',
+            '/^guard\\.flow\\.(local|scope|origin|profile|status)\\.[^.]+$/',
+            // 请求结果和上游拒绝码来自服务端；使用说明按章节清单拼接键；内置规则名称和说明按规则 ID 取键。
+            '/^guard\\.(outcome|upstream)\\.[^.]+$/',
+            '/^guard\\.help\\..+$/',
+            '/^guardRule\\..+$/',
             // 连接诊断阶段和审查状态使用服务端返回的阶段名、状态名。
             '/^claude\\.stages\\.[^.]+$/',
             '/^settings\\.promptGuard\\.(disabled|ready|candidate_review_unavailable)$/',

@@ -119,6 +119,8 @@ pub struct UpstreamFailureFields {
     pub status: Option<u16>,
     pub code: Option<String>,
     pub error_type: Option<String>,
+    /// Codex 的独立策略字段，不能覆盖上游原始 code/type。
+    pub codex_error_info: Option<String>,
     pub message: Option<String>,
 }
 

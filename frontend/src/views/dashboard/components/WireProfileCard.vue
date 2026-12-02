@@ -45,6 +45,8 @@ const versionParts = computed(() => {
   }
 })
 
+const followsClient = computed(() => profile.value?.attributes.some(item => item.key === 'client_mode' && item.value === 'follow') ?? false)
+
 const releaseLabel = computed(() => {
   const release = profile.value?.release
   if (!release?.latestVersion)
@@ -56,7 +58,7 @@ const releaseLabel = computed(() => {
 
 const releaseStatus = computed(() => {
   const current = profile.value
-  if (current?.attributes.some(item => item.key === 'client_mode' && item.value === 'follow')) {
+  if (followsClient.value) {
     return {
       label: t('dashboard.clientIdentity.followClient'),
       title: t('dashboard.clientIdentity.followClientDescription'),
@@ -108,11 +110,14 @@ const releaseStatus = computed(() => {
   }
 })
 
+// 两家都固定显示画像核验；跟随真实客户端时没有模拟画像，才不显示这一行。
 const verifiedLabel = computed(() => {
+  if (followsClient.value)
+    return undefined
   const verifiedAt = profile.value?.verifiedAtDisplay
   return verifiedAt
     ? t('dashboard.clientIdentity.verifiedAt', { verifiedAt })
-    : undefined
+    : t('dashboard.clientIdentity.notVerified')
 })
 
 const checkedLabel = computed(() => {
@@ -160,7 +165,8 @@ const runtimeEnvironment = computed(() => {
 
   const present = (value: string) => value !== '—' && value.toLowerCase() !== 'unknown'
   const primary = [target.osType, target.osVersion].filter(present).join(' ')
-  const details = [target.arch, target.terminal].filter(present)
+  // 终端等运行细节不在概览展示，只保留系统与架构。
+  const details = [target.arch].filter(present)
   return {
     primary: primary || '—',
     details,
@@ -250,7 +256,7 @@ watch(
             <div class="min-w-0 flex-auto">
               <dt class="flex items-center gap-1.5 text-[10px] leading-none font-bold text-z-text-quaternary">
                 <Monitor class="size-3.25 text-z-text-tertiary" />
-                {{ profile.provider === 'openai' ? t('dashboard.clientIdentity.emulatedEnvironment') : t('dashboard.clientIdentity.environment') }}
+                {{ t('dashboard.clientIdentity.emulatedEnvironment') }}
               </dt>
               <dd class="mt-2 mb-0 font-mono text-z-lg leading-snug font-bold wrap-anywhere tabular-nums text-z-text">
                 {{ runtimeEnvironment.primary }}

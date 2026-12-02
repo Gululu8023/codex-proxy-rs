@@ -36,6 +36,10 @@ fn openai_account_score_failure_reason(error: &ProviderError) -> Option<&str> {
 /// 返回该 OpenAI 失败是否属于 Smart 账号计分闭集
 #[doc(hidden)]
 pub fn openai_failure_affects_account_score(error: &ProviderError) -> bool {
+    // 独立策略字段可能伴随 server_error；内容拒绝优先，不能扣减账号健康分。
+    if gateway_core::engine::prompt_guard::upstream_policy_code(error).is_some() {
+        return false;
+    }
     openai_account_score_failure_reason(error).is_some_and(is_openai_account_score_failure_reason)
 }
 

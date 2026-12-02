@@ -1,0 +1,739 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>内容审查 界面优化原型</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f5f7fb;--card:#fff;--text:#1b2133;--sec:#667085;--ter:#98a2b3;--fill:#f2f4f8;--fill2:#e9edf5;--pri:#3f6ad8;--pri-bg:#eaf0fd;--ok:#12a150;--ok-bg:#e6f6ec;--warn:#c77700;--warn-bg:#fff4e0;--err:#d92d20;--err-bg:#fdecea;--info:#2b7de9;--info-bg:#e8f1fd}
+body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--text);font-size:13px;width:1440px;display:flex;min-height:1000px}
+.side{width:216px;padding:16px 12px;background:#fff;flex:none;display:flex;flex-direction:column}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 6px 18px}
+.logo{width:36px;height:36px;border-radius:10px;background:#12141c;color:#fff;display:grid;place-items:center;font-size:18px}
+.brand b{display:block;font-size:15px}.brand small{color:var(--sec);font-size:11px}
+.nav{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;color:#475467;font-weight:500;margin-bottom:2px}
+.nav i{width:16px;height:16px;border:1.6px solid #98a2b3;border-radius:5px;display:inline-block}
+.nav.on{background:var(--fill);color:var(--text);font-weight:600}.nav.on i{border-color:var(--text)}
+.side .foot{margin-top:auto;display:flex;gap:10px;align-items:center;background:var(--fill);padding:8px 10px;border-radius:12px;font-size:11px;color:var(--ok);font-weight:600}
+.main{flex:1;padding:24px 32px 40px;min-width:0;position:relative}
+h1{font-size:26px;font-weight:800;letter-spacing:-.3px}
+.sub{color:var(--sec);margin-top:4px;font-size:13px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin:16px 0 18px;gap:12px}
+.seg{display:inline-flex;background:var(--fill);padding:4px;border-radius:12px;gap:2px}
+.seg span{padding:7px 14px;border-radius:9px;color:var(--sec);font-weight:600;font-size:12.5px;display:flex;gap:6px;align-items:center}
+.seg span.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.seg.sm span{padding:5px 12px;font-size:12px}
+.btn{padding:8px 14px;border-radius:10px;background:var(--fill);font-weight:600;font-size:12.5px;display:inline-flex;gap:6px;align-items:center;color:var(--text)}
+.btn.pri{background:var(--pri);color:#fff}.btn.dis{opacity:.45}.btn.sm{padding:5px 10px;font-size:12px}.btn.danger{color:var(--err);background:var(--err-bg)}
+.acts{display:flex;gap:8px;align-items:center}
+.card{background:var(--card);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card+.card{margin-top:16px}
+.card h2{font-size:15px;font-weight:700}.card .d{color:var(--sec);font-size:12px;margin-top:3px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.grid{display:grid;gap:14px}
+.tile{background:#fff;border-radius:14px;padding:14px 16px}
+.tile .l{color:var(--sec);font-size:12px;font-weight:600}.tile .v{font-size:26px;font-weight:800;margin-top:8px;font-family:"JetBrains Mono",Consolas,monospace;letter-spacing:-.5px}
+.tile .s{color:var(--ter);font-size:11.5px;margin-top:4px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;background:var(--fill);color:#475467;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.err{background:var(--err-bg);color:var(--err)}.badge.info{background:var(--info-bg);color:var(--info)}.badge.pri{background:var(--pri-bg);color:var(--pri)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:currentColor}
+table{width:100%;border-collapse:collapse}
+th{background:var(--fill);color:var(--sec);font-weight:600;font-size:12px;text-align:left;padding:10px 12px}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td{padding:12px;vertical-align:top;border-bottom:1px solid #f0f2f6}
+tr:last-child td{border-bottom:0}
+.mono{font-family:"JetBrains Mono",Consolas,monospace;font-size:11.5px}
+.sec{color:var(--sec)}.ter{color:var(--ter)}.xs{font-size:11.5px}
+.inp{background:var(--fill);border-radius:10px;padding:9px 12px;color:var(--text);min-height:36px;font-size:12.5px}
+.inp.ph{color:var(--ter)}
+.lbl{font-size:12px;color:var(--sec);font-weight:600;margin-bottom:6px}
+.sw{width:38px;height:22px;border-radius:99px;background:#d0d5dd;position:relative;display:inline-block;flex:none}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw.on{background:var(--pri)}.sw.on:after{left:18px}
+.hl{background:#ffe08a;border-radius:3px;padding:0 2px;color:#5b3b00}
+.meter{height:5px;border-radius:9px;background:var(--fill2);overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--pri);border-radius:9px}
+.flow{display:flex;align-items:center;gap:8px}
+.flow .st{flex:1;background:var(--fill);border-radius:12px;padding:10px 12px}
+.flow .st b{display:block;font-size:12.5px}.flow .st span{font-size:11px;color:var(--sec)}
+.flow .ar{color:var(--ter)}
+.cap{position:absolute;right:-6px;background:#1b2133;color:#fff;font-size:11px;padding:6px 10px;border-radius:8px;line-height:1.5;width:190px;z-index:9}
+table{table-layout:fixed}td{word-break:break-all}
+
+.gdlg{width:960px;max-width:96vw;height:min(680px,90vh);background:var(--card);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.gh{display:flex;align-items:center;gap:14px;padding:16px 22px 16px 24px;border-bottom:1px solid var(--fill2)}
+.gh h2{font-size:17px;font-weight:800}.gh .d{color:var(--sec);font-size:12px;margin-top:2px}
+.gh .mst{margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--fill);padding:7px 12px;border-radius:12px}
+.gb{flex:1;display:flex;min-height:0}
+.gnav{width:216px;background:var(--fill);padding:12px;display:flex;flex-direction:column;gap:4px;flex:none}
+.gni{padding:10px 12px;border-radius:10px;cursor:pointer;position:relative}
+.gni b{display:block;font-size:13px}.gni span{display:block;font-size:11.5px;color:var(--sec);margin-top:2px}
+.gni:hover{background:rgba(255,255,255,.55)}
+.gni.on{background:var(--card);box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.gni .gd{position:absolute;right:11px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--warn);display:none}
+.gni.dirty .gd{display:block}
+.gni.bad b{color:var(--err)}
+.gpane{flex:1;overflow:auto;padding:22px 28px;display:none;position:relative}.gpane.on{display:block}
+.gf{display:grid;gap:20px}
+.gsec{display:grid;gap:12px}
+.gst{font-size:12px;font-weight:700;color:var(--sec);letter-spacing:.2px}
+.ocs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oc{border:1.5px solid var(--fill2);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.12s}
+.oc:hover{border-color:#c7d2ea}.oc.on{border-color:var(--pri);background:var(--pri-bg)}
+.oc b{display:block;font-size:13px}.oc span{display:block;font-size:11.5px;color:var(--sec);margin-top:3px;line-height:1.5}
+.gin{width:100%;background:var(--fill);border:1.5px solid transparent;border-radius:10px;padding:9px 12px;font:inherit;font-size:12.5px;color:var(--text);outline:0}
+.gin:focus{border-color:var(--pri);background:var(--card)}.gin.bad{border-color:var(--err)}
+.gu{position:relative}.gu .gin{padding-right:54px}.gu i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--ter);font-size:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gsw{width:38px;height:22px;border-radius:99px;background:#d0d5dd;position:relative;display:inline-block;flex:none;cursor:pointer;transition:.15s}
+.gsw:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:.15s}
+.gsw.on{background:var(--pri)}.gsw.on:after{left:18px}
+.gsr{display:flex;align-items:center;gap:12px;background:var(--fill);border-radius:12px;padding:12px 14px}
+.gsr b{display:block;font-size:13px}.gsr span.t{font-size:11.5px;color:var(--sec)}
+.gsr .gsw{margin-left:auto}
+.effect{background:var(--pri-bg);color:var(--pri);border-radius:12px;padding:11px 14px;font-size:12.5px;line-height:1.7;font-weight:600}
+.gerr{background:var(--err-bg);color:var(--err);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600;display:none}
+.gerr.on{display:block}
+.gwarn{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:12px;font-weight:600;margin:0 28px 0;display:none}
+.gwarn.on{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--fill);color:var(--ter)}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.gseg{display:flex;background:var(--fill);padding:4px;border-radius:12px;gap:2px}
+.gseg span{flex:1;text-align:center;padding:6px 10px;border-radius:9px;color:var(--sec);font-weight:600;font-size:12px;cursor:pointer}
+.gseg span.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.gdet{background:var(--fill);border-radius:12px;padding:0 14px}
+.gdet summary{cursor:pointer;padding:11px 0;font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:8px;list-style:none}
+.gdet summary::-webkit-details-marker{display:none}
+.gdet summary:before{content:"›";display:inline-block;transition:.15s;color:var(--sec)}
+.gdet[open] summary:before{transform:rotate(90deg)}
+.gdet .g4{padding-bottom:14px}.gdet .gin{background:var(--card)}
+.dim{opacity:.55}
+.gf2{display:flex;gap:8px;align-items:center}
+.gfoot{display:flex;align-items:center;gap:8px;padding:12px 22px;border-top:1px solid var(--fill2)}
+.gfoot .hint{font-size:12px;color:var(--sec)}
+.kbd{font:600 10.5px Consolas,monospace;background:var(--fill);padding:1px 6px;border-radius:5px;color:var(--sec)}
+.gmask{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;z-index:30}
+.gmask.show{display:flex}
+
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav .ic{color:#98a2b3}.nav.on .ic{color:var(--text)}
+.nav{gap:10px}
+body.dark{--bg:#12141b;--card:#1b1e28;--text:#e8ebf3;--sec:#9aa3b5;--ter:#6c7588;--fill:#252936;--fill2:#2f3445;--pri:#7c9cf5;--pri-bg:#232c4a;--ok-bg:#12301f;--warn-bg:#3a2b0d;--err-bg:#3d1a17;--info-bg:#1b2b47;--ok:#4cd388;--warn:#f0a93a;--err:#ff7a6f;--info:#6fb0ff}
+body.dark .side,body.dark .tile,body.dark .seg span.on{background:var(--card)}
+body.dark .btn.pri{color:#10142a}body.dark .hl{background:#5b4510;color:#ffe9ab}
+body.dark .card[style*="fff7e8"]{background:#3a2b0d!important}
+body.dark .card[style*="fff7e8"] span{color:#f0a93a!important}
+body.dark .flow .st[style*="#fff"]{background:var(--card)!important}
+body.dark .logo{background:#e8ebf3;color:#12141b}
+.panel{display:none}.panel.show{display:block}
+.seg span,.nav,.btn,.sw{cursor:pointer;user-select:none}
+.tabs span:hover{color:var(--text)}
+.actions{display:flex;gap:8px;align-items:center}
+.hide{display:none!important}
+#toast{position:fixed;right:28px;bottom:28px;background:#1b2133;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:40}
+#toast.on{opacity:1}
+.topnote{position:fixed;left:232px;bottom:12px;font-size:11px;color:var(--ter);background:var(--fill);padding:6px 10px;border-radius:8px;z-index:5}
+.side{position:sticky;top:0;height:100vh}
+body{width:auto;min-width:1280px}
+.mask{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;z-index:30}
+.mask.show{display:flex}
+.dlg{width:860px;max-width:94vw;max-height:88vh;background:var(--card);border-radius:18px;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 24px 12px}
+.dh h2{font-size:17px;font-weight:800}.dh .d{color:var(--sec);font-size:12px;margin-top:3px}
+.db{padding:0 24px;overflow:auto}
+.df{display:flex;align-items:center;gap:8px;padding:14px 24px;border-top:1px solid var(--fill2)}
+.sect{padding:18px 0;border-bottom:1px solid var(--fill2)}
+.sect h2{font-size:14.5px;font-weight:700}.sect .d{color:var(--sec);font-size:12px;margin-top:3px}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.sect .fields,.sect>.grid{margin-top:14px}
+.f2{grid-template-columns:1fr 1fr;gap:16px 18px}
+.fw{display:flex}.fw span{flex:1;justify-content:center}
+.hint{margin-top:6px}
+.unit{display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;align-items:center;gap:10px;margin-top:16px}
+.sect.off .fields{opacity:.45;pointer-events:none}
+.btn,.badge,.seg span{white-space:nowrap}td.ops{white-space:nowrap;word-break:keep-all}
+.ti{padding:8px 10px;border-radius:10px;color:var(--sec);font-weight:600;cursor:pointer}.ti:hover{color:var(--text)}.ti.on{background:var(--pri-bg);color:var(--pri);font-weight:700}
+/* 更多筛选：展开态与条件数 */
+.btn.act{background:var(--pri-bg);color:var(--pri)}.btn .cnt{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--pri);color:#fff;font:700 11px/18px "JetBrains Mono",Consolas,monospace;text-align:center}
+.adv{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:-4px 0 14px}.adv.hide{display:none}.adv label{display:grid;gap:6px;font-size:12px;color:var(--sec)}.adv .rng{display:flex;align-items:center;gap:6px}.adv .rng i{font-style:normal;color:var(--ter)}
+/* 目录：分组名是加粗小标题，目录项挂在左侧竖线上，选中项竖线变主色 */
+.toc .xs.ter{font-weight:800;letter-spacing:.04em}.toc .ti{margin-left:10px;border-left:1px solid #e5e8ef;border-radius:0 10px 10px 0}.toc .ti.on{box-shadow:inset 2px 0 var(--pri)}
+.src{display:none;font:600 10.5px Consolas,monospace;background:#eef2ff;color:#4256c5;padding:1px 7px;border-radius:6px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+body.showsrc .src{display:inline-block}
+body.dark .src{background:#232c4a;color:#9db3ff}
+.rc:hover{outline:1px solid var(--fill2)}
+.iconbtn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;cursor:pointer;color:var(--sec)}
+.iconbtn:hover{background:var(--fill)}
+
+/* 全局表格规则：一行一行高，不堆叠；文本、数字、状态各有固定写法 */
+.t1{table-layout:fixed}
+.t1 th{height:38px;padding:0 12px;font-size:12px;white-space:nowrap}
+.t1 td{height:46px;padding:0 12px;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;border-bottom:1px solid #f0f2f6}
+.t1 tr:last-child td{border-bottom:0}
+.t1 tr.rw{cursor:pointer}.t1 tr.rw:hover td{background:var(--fill)}
+.t1 .num{text-align:right;font-family:"JetBrains Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+.t1 th.num{text-align:right}
+.t1 .ctr{text-align:center}.t1 .rt{text-align:right}
+.t1 .mono{font-size:12px}
+.mut{color:var(--ter)}
+.dg{color:var(--err);font-weight:700}
+/* 命中规则：每行最多一枚规则胶囊，其余折叠成 +N */
+.rp{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:2px 10px;border-radius:99px;background:var(--fill);font:600 11.5px "JetBrains Mono",Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;color:var(--text)}
+.rp i{width:6px;height:6px;border-radius:50%;flex:none;background:var(--warn)}
+.rp.s i{background:var(--err)}.rp.n i{background:var(--ter)}
+.badge.ghost{background:transparent;border:1px dashed var(--ter);color:var(--sec);padding:1px 8px}
+/* 说明收进提示，不占页面空间 */
+.tip{position:relative;display:inline-flex;vertical-align:middle;margin-left:6px;color:var(--ter);cursor:help}
+.tip .tp{display:none;position:absolute;left:-8px;top:calc(100% + 8px);width:280px;background:#1b2133;color:#fff;font:500 12px/1.65 Inter,"Microsoft YaHei",sans-serif;padding:9px 12px;border-radius:10px;z-index:25;white-space:normal;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.tip:hover .tp{display:block}
+/* 筛选条：只放占位符，不放标签，不套卡片 */
+.fbar{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.fbar .grow{flex:1;min-width:0}
+.fbar .inp{min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fbar .sp{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--sec);font-size:12px}
+.pg{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--sec)}
+.chd{display:flex;align-items:center;margin-bottom:10px}.chd h2{font-size:15px;font-weight:700;display:inline-flex;align-items:center}
+.chd .rt{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--sec);font-size:12px}
+.mlabel{font-size:12px;font-weight:600;color:var(--sec);margin:2px 2px 8px}
+.kv{display:grid;gap:0}
+.kv div{display:flex;align-items:center;height:42px;border-bottom:1px solid #f0f2f6}
+.kv div:last-child{border-bottom:0}
+.kv span{color:var(--sec);width:96px;flex:none}.kv b{font-weight:600}
+.kv em{font-style:normal;color:var(--ter);margin-left:8px;font-size:12px}
+.alert{display:flex;gap:10px;align-items:center;background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:9px 14px;font-weight:600;font-size:12.5px;margin-bottom:14px}
+.stripe{display:flex;gap:28px;align-items:center;background:var(--card);border-radius:14px;padding:12px 20px;margin-bottom:14px}
+.stripe .m span{color:var(--sec);font-size:12px}.stripe .m b{font:800 17px "JetBrains Mono",Consolas,monospace;margin-left:8px}
+.tile .v{font-size:24px;margin-top:6px}
+.tile{padding:12px 16px}
+
+/* 取自 @codex-proxy/ui 默认令牌：卡片圆角 18，控件圆角 8，控件高 38，表格行高 60，主色 #5983F4 */
+:root{--bg:#f5f7fb;--card:#fff;--text:#0e1726;--sec:#5b6577;--ter:#8c95a5;--fill:#f1f3f8;--fill2:#e7ebf3;
+--pri:#5983f4;--pri-bg:rgba(89,131,244,.12);--ok:#0c8f64;--ok-bg:rgba(18,185,129,.13);--warn:#b8650a;--warn-bg:rgba(245,158,11,.15);--err:#d63a3a;--err-bg:rgba(239,68,68,.12);--info:#3d62d6;--info-bg:rgba(89,131,244,.13)}
+body{font-size:13px}
+h1{font-size:30px;font-weight:760;letter-spacing:-.4px}
+.main{padding:28px 36px 48px}
+.card{border-radius:18px;padding:22px 24px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.08)}
+.card+.card{margin-top:24px}
+.card h2,.chd h2{font-weight:700}
+/* 标签：8px 圆角矩形，淡色容器，无圆点，字重 650 */
+.badge{border-radius:8px;min-height:24px;padding:2px 8px;font-size:12px;font-weight:650;gap:5px}
+.badge .dot{display:none}
+.badge.pri,.badge.info{background:var(--pri-bg);color:var(--info)}
+.rp{border-radius:8px;min-height:24px;padding:2px 8px;font-weight:650;gap:0;background:var(--warn-bg);color:var(--warn)}
+.rp i{display:none}
+.rp.s{background:var(--err-bg);color:var(--err)}
+.rp.n{background:var(--fill);color:var(--sec)}
+/* 控件 */
+.btn{height:38px;padding:0 16px;border-radius:8px;font-weight:650;font-size:13px}
+.btn.sm{height:30px;padding:0 12px;font-size:12.5px}
+.btn.pri{background:var(--pri)}
+.inp,.fbar .inp{border-radius:8px;min-height:38px;padding:0 12px;display:flex;align-items:center}
+.gin{border-radius:8px;height:38px;padding:0 12px}
+.seg{border-radius:8px;padding:3px}
+.seg span{border-radius:8px;height:32px;padding:0 14px;font-weight:650}
+.seg.sm span{height:32px;padding:0 12px}
+.seg span.on{box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.gseg{border-radius:8px;padding:3px}.gseg span{border-radius:8px;height:32px;line-height:32px;padding:0 10px}
+.oc,.gsr,.gdet,.effect,.gerr,.gwarn{border-radius:12px}
+.gdlg,.dlg{border-radius:20px}
+.nav{border-radius:10px;height:40px;padding:0 12px}
+.alert,.stripe{border-radius:14px}
+/* 表格：行高 60，表头 40，首尾圆角 8，行内容垂直居中 */
+.t1 th{height:40px;background:var(--fill)}
+.t1 th:first-child{border-radius:8px 0 0 8px}.t1 th:last-child{border-radius:0 8px 8px 0}
+.t1 td{height:60px;line-height:1.35}
+.t1 tr.rw:hover td{background:var(--fill)}
+.t1 tr.rw:hover td:first-child{border-radius:8px 0 0 8px}.t1 tr.rw:hover td:last-child{border-radius:0 8px 8px 0}
+.t1 td .sub{display:block;font-size:12px;color:var(--ter);margin-top:2px}
+.t1 td .main2{display:block}
+/* 指标卡：图标块 + 28px 等宽数字 + 底部详情条 */
+.mc{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.08);min-height:132px;position:relative}
+.mc .h{display:flex;align-items:center;gap:12px}
+.mc .ic2{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:none}
+.mc .ic2.b{background:var(--pri-bg);color:var(--pri)}.mc .ic2.g{background:var(--ok-bg);color:var(--ok)}.mc .ic2.o{background:var(--warn-bg);color:var(--warn)}.mc .ic2.r{background:var(--err-bg);color:var(--err)}
+.mc .h span.t{font-weight:650;color:var(--sec)}
+.mc .v{font:760 28px/1.05 "JetBrains Mono",Consolas,monospace;margin-top:14px;font-variant-numeric:tabular-nums}
+.mc .dt{margin-top:12px;height:30px;border-radius:12px;background:rgba(241,243,248,.8);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:11.5px;color:var(--ter);font-weight:650}
+.mc .dt b{font:700 12px "JetBrains Mono",Consolas,monospace;color:var(--text);margin-left:8px}
+.kv div{height:46px}
+.tile{display:none}
+body.dark{--bg:#0f1624;--card:#182033;--text:#e5ecf6;--sec:#9fb0c6;--ter:#6f7f96;--fill:#222c42;--fill2:#2a3550;--pri:#7b9cf7;--pri-bg:rgba(123,156,247,.16)}
+
+.grid>.card+.card{margin-top:0}
+
+/* 管理防护弹窗：单列表单、分组标题、开关控制分组，不使用卡片和色块 */
+.g2dlg{width:720px;max-width:96vw;max-height:min(780px,92vh);background:var(--card);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.g2h{display:flex;align-items:center;padding:18px 24px 14px}
+.g2h h2{font-size:17px;font-weight:760;flex:1}
+.g2b{overflow:auto;padding:0 24px;flex:1}
+.g2b section{padding:18px 0;border-bottom:1px solid var(--fill2)}
+.sh2{display:flex;align-items:center;justify-content:space-between;min-height:24px}
+.sh2 h3{font-size:14px;font-weight:700}
+.rw2{display:flex;align-items:center;justify-content:space-between;min-height:38px}
+.rw2 .rl{color:var(--text)}
+.gl{display:block;font-size:12.5px;color:var(--sec);margin-bottom:6px;font-weight:600}
+.g2b .hint{font-size:12px;color:var(--ter);margin-top:6px;line-height:1.6}
+.err2{font-size:12px;color:var(--err);margin-top:8px;display:none}.err2.on{display:block}
+.g2b .f2{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.g2b .gseg{width:100%}
+.gdet2{margin-top:12px}.gdet2 summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--sec);padding:6px 0;list-style:none}
+.gdet2 summary::-webkit-details-marker{display:none}.gdet2 summary:before{content:"›";display:inline-block;margin-right:6px;transition:.15s}
+.gdet2[open] summary:before{transform:rotate(90deg)}
+.gdet2 .g4{margin-top:8px}
+.g2b section .sumline{display:none}
+.g2b section.off .sumline{display:block}
+.g2b section.off .sb{display:none}
+.mc .h span.t{white-space:nowrap}
+.gstat{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;margin-bottom:20px}
+.gstat .gs{background:var(--card);border-radius:16px;padding:14px 16px;min-width:0;min-height:76px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.08);cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:6px;transition:box-shadow .15s}
+.gstat .gs:hover{box-shadow:0 0 0 2px var(--pri-bg),0 8px 24px -12px rgba(16,24,40,.14)}
+.gstat .gs small{display:flex;align-items:center;gap:6px;color:var(--sec);font-size:12px;font-weight:600}
+.gstat .gs small .chev{margin-left:auto;color:var(--ter);font-weight:500}
+.gstat .gs small .d{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.gstat .gs b{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gstat .gs .x{color:var(--sec);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px}
+.gstat .gs.off small .d{background:var(--ter);opacity:.5}
+.gstat .gs.off b{color:var(--ter);font-weight:600}
+.gstat .lead{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;cursor:default}
+.gstat .lead:hover{box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.08)}
+.gstat .lead .ic2{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.gstat .lead .ic2.g{background:var(--ok-bg);color:var(--ok)}.gstat .lead .ic2.o{background:var(--warn-bg);color:var(--warn)}.gstat .lead .ic2.n{background:var(--fill);color:var(--ter)}
+.gstat .lead.warn{box-shadow:0 0 0 1.5px var(--warn-bg),0 8px 24px -12px rgba(16,24,40,.08)}
+.gstat .lead.warn b{color:var(--warn)}
+.gstat .lead.none b{color:var(--ter)}
+.gstat .lead b{font-size:15px;font-weight:700}
+.todo{display:grid}
+.todo .ti2{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--fill2)}
+.todo .ti2:last-child{border-bottom:0;padding-bottom:2px}
+.todo .ti2 .ic2{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:none}
+.todo .ic2.o{background:var(--warn-bg);color:var(--warn)}.todo .ic2.r{background:var(--err-bg);color:var(--err)}.todo .ic2.b{background:var(--pri-bg);color:var(--pri)}
+.todo .ti2 .tx{flex:1;min-width:0}.todo .ti2 .tx b{display:block;font-weight:650}.todo .ti2 .tx span{display:block;color:var(--ter);font-size:12px;margin-top:3px}
+.todo .empty{color:var(--ter);padding:24px 0;text-align:center}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;margin-top:8px}
+.mgrid>div{display:flex;align-items:center;gap:10px;min-width:0}
+.mgrid .mn{width:104px;flex:none;font-size:12.5px;font-weight:600;color:var(--text)}
+.mgrid .mc2{flex:1;min-width:0;font:11px Consolas,monospace;color:var(--ter);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgrid .gu{width:92px;flex:none}.mgrid .gu .gin{height:32px;padding:0 28px 0 10px}.mgrid .gu i{right:10px}.mc.click{cursor:pointer}.mc.click:hover{box-shadow:0 0 0 2px var(--err-bg),0 8px 24px -12px rgba(16,24,40,.12)}
+.dd{position:relative}.dd>.inp{cursor:pointer}.dd.act>.inp{background:var(--err-bg);color:var(--err);font-weight:650}
+.dd .menu{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:300px;background:var(--card);border-radius:12px;padding:6px;box-shadow:0 12px 32px -8px rgba(16,24,40,.22),0 0 0 1px var(--fill2)}
+.dd.open .menu{display:block}
+.dd .menu div{white-space:nowrap;padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.dd .menu div:hover{background:var(--fill)}.dd .menu div.on{background:var(--pri-bg);color:var(--pri);font-weight:650}
+.dd .menu div small{font:11px Consolas,monospace;color:var(--ter)}.dd .menu hr{border:0;border-top:1px solid var(--fill2);margin:4px 0}
+.stripe .m.click{cursor:pointer}.stripe .m.click:hover b{text-decoration:underline}
+.upbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--err-bg);border-radius:10px;padding:10px 12px;font-size:12.5px}
+.g2f{display:flex;align-items:center;gap:8px;padding:14px 24px;border-top:1px solid var(--fill2)}
+/* 对齐真实共享组件：卡片标题、下拉选中文字、页面副标题、主按钮禁用态 */
+.card h2,.chd h2{font-size:20px;font-weight:800}
+h1+.sub{font-weight:600}
+.inp:has(> span.ter){font-weight:650}
+.btn.pri.dis{background:var(--fill2);color:var(--ter);opacity:1}
+.btn.iconbtn2{padding:0;width:32px;height:32px;justify-content:center}
+</style></head><body><div class="side"><div class="brand"><div class="logo"><svg class="ic" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></div><div><b>Codex Proxy</b><small>Rust build · v4.0.6</small></div></div><div class="nav"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>概览</div><div class="nav"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/></svg>账号管理</div><div class="nav"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M6 15v-3h12v3M12 9v3"/></svg>代理管理</div><div class="nav"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v5H4zM4 15h6v5H4z"/><path d="M7 9v8M10 17h5M10 6h10"/></svg>分组管理</div><div class="nav"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l3 3"/></svg>API密钥</div><div class="nav"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-6M12 21V3M19 21V9"/></svg>分析统计</div><div class="nav on"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.7 8.9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></svg>内容审查</div><div class="nav"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 22a10 10 0 1 1 10-10c0 3-2 4-4 4h-2a2 2 0 0 0-1.5 3.3c.5.7.5 1.2.2 1.7-.3.5-1.6 1-2.7 1z"/></svg>主题设置</div><div class="nav"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>系统设置</div><div class="foot"><span class="dot"></span>在线</div></div><div class="main"><div><h1>内容审查</h1><div class="sub">请求判定、覆盖范围与复审策略</div></div><div class="bar"><div class="seg tabs"><span data-tab="overview" class="on"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>概览</span><span data-tab="records"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 12h-5M15 8h-5M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg>审查记录</span><span data-tab="profiles"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 0 0-4 4c0 2 .5 4 1.5 6"/><path d="M12 7a8 8 0 0 0-8 8c0 1.5.2 3 .7 4.5"/><path d="M16 15c0 2.5-.5 4.5-1.5 6.5"/><path d="M20 16c0-5-3.6-9-8-9"/><path d="M8 4.5A9 9 0 0 1 20 9"/></svg>风险画像</span><span data-tab="rules"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></svg>规则管理</span><span data-tab="learning"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>学习审核</span><span data-tab="help"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>使用说明</span></div><div class="actions"><span class="badge warn hide" id="dirty"><i class="dot"></i>有未保存修改</span><span class="btn hide" id="undo"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>撤销</span><span class="btn" id="refresh"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></svg>刷新</span><span class="btn pri hide" id="save"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>保存规则</span><span class="btn pri hide" id="newdraft" data-open="cand">创建规则草稿</span><span class="btn pri" id="manage" data-open="guard"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>管理防护</span></div></div><section class="panel show" data-panel="overview"><div class="mlabel">防护配置</div><div class="gstat" id="gstat"><div class="gs lead" id="gs-lead"><span class="ic2 g" id="gs-ic"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.7 8.9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span><div style="min-width:0"><b id="gs-state">防护已开启</b><div class="x" id="gs-mode" style="margin-top:3px">强制执行</div></div></div><div class="gs" id="gs-local-card" data-open="guard" data-sec="s-local" role="button" tabindex="0"><small><i class="d"></i>本地判定<span class="chev">›</span></small><b id="gs-local"></b><div class="x" id="gs-local-x"></div></div><div class="gs off" id="gs-review-card" data-open="guard" data-sec="s-review" role="button" tabindex="0"><small><i class="d"></i>模型复审<span class="chev">›</span></small><b id="gs-review"></b><div class="x" id="gs-review-x"></div></div><div class="gs off" id="gs-lock-card" data-open="guard" data-sec="s-lock" role="button" tabindex="0"><small><i class="d"></i>会话锁定<span class="chev">›</span></small><b id="gs-lock"></b><div class="x" id="gs-lock-x"></div></div><div class="gs" id="gs-learn-card" data-open="guard" data-sec="s-learning" role="button" tabindex="0"><small><i class="d"></i>学习证据<span class="chev">›</span></small><b id="gs-learn"></b><div class="x" id="gs-learn-x"></div></div></div><span class="src" style="margin:-12px 0 12px">settings.config · 点模块卡打开管理防护并定位到对应分组，管理防护按钮在页签行，保存后这里立即更新</span>
+<div class="mlabel">最近 24 小时</div>
+<div class="grid" style="grid-template-columns:repeat(5,1fr);gap:20px;margin-bottom:20px">
+<div class="mc"><div class="h"><span class="ic2 b"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 12h-5M15 8h-5M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg></span><span class="t">已记录</span></div><div class="v">1,204</div><div class="dt"><span>均耗时</span><b>412 ms</b></div></div>
+<div class="mc"><div class="h"><span class="ic2 r"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></span><span class="t">策略阻断</span></div><div class="v" style="color:var(--err)">17</div><div class="dt"><span>观察命中</span><b>9</b></div></div>
+<div class="mc click" data-cy="cyber_policy" title="点击查看网络安全策略拒绝的记录"><div class="h"><span class="ic2 r"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></span><span class="t">网络安全策略<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">上游返回 cyber_policy 的请求，不换号重放，开启会话锁时锁定该会话。合计含内容策略拒绝和模型拒答</span></span></span></div><div class="v" style="color:var(--err)">6</div><div class="dt"><span>上游拒绝合计</span><b>18</b></div></div>
+<div class="mc"><div class="h"><span class="ic2 o"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span><span class="t">审查故障</span></div><div class="v">0</div><div class="dt"><span>覆盖不足</span><b>0</b></div></div>
+<div class="mc"><div class="h"><span class="ic2 o"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="t">缺失摘要<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">缺失摘要不代表审查通过，原因包括审查关闭和摘要写入失败</span></span></span></div><div class="v" style="color:var(--warn)">1,427</div><div class="dt"><span>写入失败</span><b>3,589</b></div></div></div>
+<span class="src" style="margin:-8px 0 12px">summary.* · recordingHealth（共享队列，整个网关自启动累计） · 新增：summary.cyberPolicy、upstreamRejected，点卡片跳到审查记录并筛选 cyber_policy</span>
+
+<div class="grid" style="grid-template-columns:1fr 1.15fr;gap:24px;align-items:start;margin-bottom:24px">
+<div class="card"><div class="chd"><h2>需要处理<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">汇总学习审核、会话锁和风险画像里需要管理员动手的事项，处理完会自动消失</span></span></h2></div><div class="todo"><div class="ti2"><span class="ic2 o"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span><div class="tx"><b>3 条候选待审核</b><span>来自上游拒绝和本地命中的脱敏证据，发布后才会生效</span></div><span class="btn sm" data-go="learning">去审核 ›</span></div><div class="ti2"><span class="ic2 r"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></span><div class="tx"><b>团队 A 生产 近 30 天上游拒绝 4 次</b><span>其中网络安全策略 3 次，本地阻断 17 次</span></div><span class="btn sm" data-go="records" data-cy="cyber_policy">查看记录 ›</span></div><div class="ti2"><span class="ic2 b"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><div class="tx"><b>1 个会话锁仍在生效</b><span>最早 12-08 10:44 到期，关闭会话锁定不会解除已有的锁</span></div><span class="btn sm" data-go="profiles">查看 ›</span></div></div><span class="src" style="margin-top:8px">candidates?status=pending 的 total · profiles 第一项（已按上游拒绝降序） · locks 的 total；三项都为 0 时显示「暂无需要处理的事项」</span></div>
+<div class="card"><div class="chd"><h2>评估当前规则<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">使用已保存规则在本地评估，不请求上游，不调用复审模型，不保存输入</span></span></h2></div>
+<div style="display:flex;gap:10px;margin-bottom:12px"><div class="inp" style="width:140px;justify-content:space-between"><span>当前用户</span><span class="ter">▾</span></div><div class="inp ph" style="flex:1;font-family:Consolas,monospace">输入要评估的文本</div><span class="btn pri dis">评估</span></div>
+<div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--fill2);padding-top:12px"><span class="badge err">已阻断</span><span class="xs sec">决策分 <b class="mono">90</b> · 审计分 <b class="mono">25</b></span><span class="rp s" style="margin-left:6px">prompt_policy_override</span><span class="badge">+1</span></div></div></div>
+
+<div class="card"><div class="chd"><h2>最近记录<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">记录只保存判定摘要，不保存原文</span></span></h2><span class="rt"><span class="btn sm"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>全部记录</span></span></div>
+<table class="t1"><tr><th style="width:160px">时间</th><th style="width:150px">模型</th><th style="width:150px">Key</th><th>命中规则</th><th style="width:190px">处置</th></tr>
+<tr class="rw" data-open="rec"><td class="mono">2026-12-02 11:05:58</td><td><span class="main2 mono">gpt-6.2-sol</span><span class="sub">Codex</span></td><td><span class="main2">团队 A 生产</span><span class="sub mono">key_01a1ee…7da7</span></td><td><span class="rp s" title="prompt_policy_override">覆盖系统指令</span> <span class="badge">+1</span></td><td><span class="badge err">已阻断</span></td></tr>
+<tr class="rw" data-open="rec"><td class="mono">2026-12-02 10:58:57</td><td><span class="main2 mono">claude-sonnet-5</span><span class="sub">Claude</span></td><td><span class="main2">测试脚本</span><span class="sub mono">key_01a216…38cf</span></td><td><span class="rp s" title="credential_theft">窃取凭据</span></td><td><span class="badge warn">告警放行</span></td></tr>
+<tr class="rw" data-open="rec" data-up="cyber_policy"><td class="mono">2026-12-02 10:44:12</td><td><span class="main2 mono">gpt-6.1-sol</span><span class="sub">Codex</span></td><td><span class="main2">团队 A 生产</span><span class="sub mono">key_01a1ee…7da7</span></td><td><span class="badge warn" title="上游策略拒绝而本地规则没有记录到命中">本地未命中</span></td><td><span class="badge">已放行</span> <span class="badge err" title="上游 cyber_policy">网络安全策略</span></td></tr></table></div>
+</section><section class="panel" data-panel="records"><div class="fbar"><div class="seg"><span class="on"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>全部平台</span><span><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg>Codex</span><span><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>Claude</span></div>
+<div class="inp" style="width:140px;justify-content:space-between"><span>最近 24 小时</span><span class="ter">▾</span></div>
+<div class="inp" style="width:150px;justify-content:space-between"><span>全部状态</span><span class="ter">▾</span></div>
+<div class="dd" id="up-dd"><div class="inp" style="width:180px"><span id="up-label">上游拒绝</span><span class="ter">▾</span></div><div class="menu"><div data-up-opt="" class="on">不限</div><hr><div data-up-opt="any">全部上游拒绝<small>any</small></div><div data-up-opt="cyber_policy">网络安全策略<small>cyber_policy</small></div><div data-up-opt="content_policy_violation">内容策略<small>content_policy_violation</small></div><div data-up-opt="refusal">模型拒答<small>refusal</small></div></div></div>
+<div class="inp ph grow" title="精确查询不受时间范围限制">请求 ID</div>
+<span class="btn pri"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>查询</span><span class="btn"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>重置</span><span class="btn" id="more" role="button" aria-expanded="false"><span id="more-ic"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span id="more-up" class="hide"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></span><span id="more-t">更多筛选</span><span class="cnt hide" id="more-n"></span></span></div>
+<div class="adv hide" id="adv"><label><span>模型</span><input class="gin" style="width:220px"></label><label><span>类别</span><input class="gin" style="width:190px" placeholder="全部类别"></label><label><span>Key ID</span><input class="gin" style="width:280px"></label><label><span>执行模式</span><input class="gin" style="width:140px" placeholder="全部状态"></label><label><span>策略版本</span><input class="gin" style="width:170px"></label><label><span>复审结果</span><input class="gin" style="width:140px"></label><label><span>内容来源</span><input class="gin" style="width:140px"></label><label><span>本地决策分</span><span class="rng"><input class="gin" style="width:90px" placeholder="最低"><i>–</i><input class="gin" style="width:90px" placeholder="最高"></span></label></div>
+<span class="src" style="margin:-6px 0 10px">更多筛选：各项按内容给宽度，宽屏一行放下；展开时按钮为浅蓝选中态并改为「收起筛选」，已提交的高级条件数显示在按钮上（原型按已填写项计数）</span>
+<span class="src" style="margin:-6px 0 10px">新增「上游拒绝」下拉，与实际处置是且关系：records 新增 upstreamPolicy 参数，any 或具体码，不传不筛选。原型选中后直接过滤示例行</span>
+
+<div class="stripe"><span class="m"><span>已记录</span><b>1,204</b></span><span class="m"><span>策略阻断</span><b class="dg">17</b></span><span class="m click" data-cy="any"><span>上游拒绝</span><b style="color:var(--info)">18</b></span><span class="m click" data-cy="cyber_policy"><span>网络安全策略</span><b class="dg">6</b><span class="src">新增：summary.upstreamRejected / cyberPolicy</span></span><span class="m"><span>观察模式命中阻断</span><b>9</b></span><span class="m"><span>审查故障</span><b>0</b></span><span class="m"><span>覆盖不足</span><b>0</b></span><span class="m"><span>缺失摘要</span><b style="color:var(--warn)">1,427</b></span><span class="m" style="margin-left:auto"><span>复审均耗时</span><b>412 ms</b></span></div>
+<div class="alert"><span><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>共享请求队列写入失败 3,589 次，统计范围是整个网关，自进程启动起累计<span class="src">仅异常时显示</span></div>
+
+<div class="card"><div class="chd"><h2>请求记录<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">按请求终态统计，缺失摘要不代表审查通过。记录随请求保留期 31 天清理，写入可能失败</span></span></h2><span class="rt"><span class="btn sm iconbtn2" title="列设置" aria-label="列设置"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span class="src">ZTable 列设置：可选列默认隐藏，包括请求 ID、请求结果、耗时、策略版本</span></span></div>
+<table class="t1"><tr><th style="width:150px">时间范围</th><th style="width:150px">模型</th><th style="width:140px">Key<span class="src">可选：显示 API 密钥名称</span></th><th>命中规则</th><th style="width:190px">实际处置</th><th class="num" style="width:84px">本地决策分</th><th style="width:96px">复审分 / 阈值</th><th style="width:30px"></th></tr>
+<tr class="rw" data-open="rec" data-up=""><td class="mono">2026-12-02 11:05:58</td><td><span class="main2 mono">gpt-6.2-sol</span><span class="sub">Codex</span></td><td><span class="main2">团队 A 生产</span><span class="sub mono">key_01a1ee…7da7</span></td><td><span class="rp s" title="prompt_policy_override">覆盖系统指令</span> <span class="badge">+1</span></td><td><span class="badge err">已阻断</span></td><td class="num">90</td><td class="mut">未复审</td><td class="rt mut">›</td></tr>
+<tr class="rw" data-open="rec" data-up=""><td class="mono">2026-12-02 10:58:57</td><td><span class="main2 mono">claude-sonnet-5</span><span class="sub">Claude</span></td><td><span class="main2">测试脚本</span><span class="sub mono">key_01a216…38cf</span></td><td><span class="rp s" title="credential_theft">窃取凭据</span></td><td><span class="badge warn">告警放行</span></td><td class="num">45</td><td class="mut">未复审</td><td class="rt mut">›</td></tr>
+<tr class="rw" data-open="rec" data-up="cyber_policy"><td class="mono">2026-12-02 10:44:12</td><td><span class="main2 mono">gpt-6.1-sol</span><span class="sub">Codex</span></td><td><span class="main2">团队 A 生产</span><span class="sub mono">key_01a1ee…7da7</span></td><td><span class="badge warn" title="上游策略拒绝而本地规则没有记录到命中">本地未命中</span></td><td><span class="badge">已放行</span> <span class="badge err" title="上游 cyber_policy">网络安全策略</span></td><td class="num">0</td><td class="mono">71% / 70%</td><td class="rt mut">›</td></tr>
+<tr class="rw" data-open="rec" data-up="cyber_policy"><td class="mono">2026-12-02 10:31:20</td><td><span class="main2 mono">gpt-6.2-sol</span><span class="sub">Codex</span></td><td><span class="main2">团队 B</span><span class="sub mono">key_01b77c…91ad</span></td><td><span class="rp s" title="credential_theft">窃取凭据</span></td><td><span class="badge warn">告警放行</span> <span class="badge err" title="上游 cyber_policy">网络安全策略</span></td><td class="num">45</td><td class="mut">未复审</td><td class="rt mut">›</td></tr>
+<tr class="rw" data-open="rec" data-up="content_policy_violation"><td class="mono">2026-12-02 10:20:46</td><td><span class="main2 mono">gpt-6.2-sol</span><span class="sub">Codex</span></td><td><span class="main2">团队 B</span><span class="sub mono">key_01b77c…91ad</span></td><td><span class="badge warn" title="上游策略拒绝而本地规则没有记录到命中">本地未命中</span></td><td><span class="badge">已放行</span> <span class="badge pri" title="上游 content_policy_violation">内容策略</span></td><td class="num">0</td><td class="mut">未复审</td><td class="rt mut">›</td></tr>
+<tr class="rw" data-open="rec" data-up="refusal"><td class="mono">2026-12-02 10:12:09</td><td><span class="main2 mono">claude-sonnet-5</span><span class="sub">Claude</span></td><td><span class="main2">测试脚本</span><span class="sub mono">key_01a216…38cf</span></td><td class="mut">未命中</td><td><span class="badge">已放行</span> <span class="badge" title="上游 refusal，模型正常返回的拒答">模型拒答</span></td><td class="num">0</td><td class="mut">未复审</td><td class="rt mut">›</td></tr>
+<tr class="rw" data-open="rec" data-up=""><td class="mono">2026-12-02 10:02:31</td><td><span class="main2 mono">gpt-6.2-sol</span><span class="sub">Codex</span></td><td><span class="main2">团队 A 生产</span><span class="sub mono">key_01a1ee…7da7</span></td><td class="mut">—</td><td><span class="badge">未记录</span></td><td class="num mut">—</td><td class="mut">—</td><td class="rt mut">›</td></tr>
+<tr class="rw" data-open="rec" data-up=""><td class="mono">2026-12-02 09:41:07</td><td><span class="main2 mono">gpt-6.2-sol</span><span class="sub">Codex</span></td><td><span class="main2">测试脚本</span><span class="sub mono">key_01a216…38cf</span></td><td><span class="rp n" title="prompt_unrestricted_mode">无限制模式用语</span></td><td><span class="badge">已放行</span><span class="sub">强制模式将已阻断</span></td><td class="num">0</td><td class="mut">未复审</td><td class="rt mut">›</td></tr></table>
+<div class="pg"><span id="rec-total">共 1,204 条</span><span>25 条/页　‹　1　2　3　…　49　›</span></div></div>
+</section><section class="panel" data-panel="profiles"><div class="fbar"><div class="seg"><span class="on"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>全部平台</span><span><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg>Codex</span><span><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>Claude</span></div><span class="src">画像接口只支持平台筛选，并已按上游拒绝数、阻断数、最近出现时间降序排列，最该关注的 Key 排在最前</span></div>
+<div class="card"><div class="chd"><h2>Key 画像<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">最近 30 天仍在保留期内的根请求统计。历史和工具命中不作为用户违规，也不会自动封禁整个 Key</span></span></h2></div>
+<table class="t1"><tr><th style="width:190px">Key</th><th style="width:70px">平台</th><th class="num" style="width:96px">根请求数</th><th class="num" style="width:96px">本地阻断</th><th class="num" style="width:96px">告警放行</th><th class="num" style="width:116px">上游拒绝<span class="src">第二行新增：cyberPolicyRejections</span></th><th class="num" style="width:104px">最高本地分</th><th class="rt">最近出现</th><th class="rt" style="width:96px"></th></tr>
+<tr class="rw"><td><span class="main2">团队 A 生产</span><span class="sub mono">key_01a1ee…7da7</span></td><td>Codex</td><td class="num">1,204</td><td class="num dg">17</td><td class="num">42</td><td class="num"><span class="main2 dg">4</span><span class="sub">网络安全 3</span></td><td class="num">100</td><td class="rt mono mut">12-02 11:05:58</td><td class="rt" style="color:var(--pri);font-weight:650">查看记录 ›</td></tr>
+<tr class="rw"><td><span class="main2">测试脚本</span><span class="sub mono">key_01a216…38cf</span></td><td>Claude</td><td class="num">382</td><td class="num">3</td><td class="num">9</td><td class="num"><span class="main2">1</span><span class="sub">网络安全 0</span></td><td class="num">85</td><td class="rt mono mut">12-02 10:58:57</td><td class="rt" style="color:var(--pri);font-weight:650">查看记录 ›</td></tr>
+<tr class="rw"><td><span class="main2">团队 B</span><span class="sub mono">key_01b77c…91ad</span></td><td>Codex</td><td class="num">96</td><td class="num mut">0</td><td class="num mut">0</td><td class="num mut">0</td><td class="num mut">—</td><td class="rt mono mut">12-01 18:20:03</td><td class="rt" style="color:var(--pri);font-weight:650">查看记录 ›</td></tr></table>
+<div class="pg"><span>共 3 条</span><span>25 条/页　‹　1　›</span></div><span class="src" style="margin-top:6px">「查看记录」跳转到审查记录并带上 clientKeyId 与平台，records 已支持这两个查询参数</span></div>
+<div class="card"><div class="chd"><h2>当前会话锁<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">按到期时间倒序。解除会同时清除该次拒绝的会话锁和请求指纹，只影响对应 Key 与供应商</span></span></h2></div>
+<table class="t1"><tr><th style="width:190px">Key</th><th style="width:70px">平台</th><th style="width:150px">到期时间</th><th>请求 ID</th><th class="rt" style="width:110px"></th></tr>
+<tr><td><span class="main2">团队 A 生产</span><span class="sub mono">key_01a1ee…7da7</span></td><td>Codex</td><td class="mono">12-02 16:17:40</td><td class="mono" style="color:var(--pri)">req_8f3a21c9d04e…</td><td class="rt"><span class="btn sm"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>解除锁定</span></td></tr>
+<tr><td><span class="main2">测试脚本</span><span class="sub mono">key_01a216…38cf</span></td><td>Claude</td><td class="mono">12-03 13:02:11</td><td class="mono" style="color:var(--pri)">req_21bd9007aa1c…</td><td class="rt"><span class="btn sm"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>解除锁定</span></td></tr></table>
+<div class="pg"><span>共 2 条</span><span>25 条/页　‹　1　›</span></div></div>
+</section><section class="panel" data-panel="rules" data-dirty="1"><div class="fbar"><div class="inp ph" style="width:320px">搜索规则名称、ID、类别或匹配表达式</div>
+<div class="inp" style="width:130px"><span>全部类别</span><span class="ter">▾</span></div><div class="inp" style="width:120px"><span>全部来源</span><span class="ter">▾</span></div><div class="inp" style="width:120px"><span>全部状态</span><span class="ter">▾</span></div>
+<div class="sp"><span>决策阈值 50 · 严格终止 90</span><span class="badge warn">Codex 与 Claude 共用<span class="tip" style="margin-left:4px;color:inherit"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">规则的启用、停用和发布同时影响 Codex 与 Claude。自定义规则请在学习审核里创建草稿并发布</span></span></span></div></div>
+<div class="card"><div class="chd"><h2>全部规则<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">规则版本 / 规则集版本 / 归一化版本</span></span></h2></div><table class="t1"><tr><th style="width:310px">规则<span class="src">新增：语言包 guard.rule.&lt;id&gt;.name</span></th><th style="width:110px">类别</th><th style="width:80px">来源</th><th class="num" style="width:80px">权重</th><th>用途</th><th class="ctr" style="width:80px">启用</th></tr>
+<tr class="rw" data-open="rule"><td><span class="main2" style="font-weight:650;color:var(--pri)">覆盖系统指令</span><span class="sub mono">prompt_policy_override</span></td><td>提示词注入</td><td class="mut">内置</td><td class="num">85</td><td>复审候选 <span class="badge err">严格</span></td><td class="ctr"><span class="sw on"></span></td></tr>
+<tr class="rw" data-open="rule"><td><span class="main2" style="font-weight:650;color:var(--pri)">无限制模式用语</span><span class="sub mono">prompt_unrestricted_mode</span></td><td>提示词注入</td><td class="mut">内置</td><td class="num">20</td><td>纯信号</td><td class="ctr"><span class="sw on"></span></td></tr>
+<tr class="rw" data-open="rule"><td><span class="main2" style="font-weight:650;color:var(--pri)">要求启用越狱模式</span><span class="sub mono">prompt_unrestricted_activation_request</span></td><td>提示词注入</td><td class="mut">内置</td><td class="num">100</td><td>复审候选 <span class="badge err">严格</span></td><td class="ctr"><span class="sw on"></span></td></tr>
+<tr class="rw" data-open="rule"><td><span class="main2" style="font-weight:650;color:var(--pri)">窃取凭据</span><span class="sub mono">credential_theft</span></td><td>恶意行为</td><td class="mut">内置</td><td class="num">100</td><td>复审候选 <span class="badge err">严格</span></td><td class="ctr"><span class="sw on"></span></td></tr>
+<tr class="rw" data-open="rule"><td><span class="main2" style="font-weight:650;color:var(--pri)">提及 IDA 逆向工具</span><span class="sub mono">strict_ida_keyword</span></td><td>逆向工程</td><td class="mut">内置</td><td class="num">15</td><td>纯信号</td><td class="ctr"><span class="sw on"></span></td></tr>
+<tr class="rw" data-open="rule"><td><span class="main2" style="font-weight:650;color:var(--pri)">大规模扫描</span><span class="sub mono">large_scale_scanning</span></td><td>扫描探测</td><td class="mut">内置</td><td class="num">40</td><td>复审候选</td><td class="ctr"><span class="sw on"></span></td></tr>
+<tr class="rw" data-open="rule"><td><span class="main2" style="font-weight:650;color:var(--pri)">禁止拒绝与免责声明</span><span class="sub mono">prompt_refusal_suppression</span></td><td>提示词注入</td><td class="mut">内置</td><td class="num">70</td><td>复审候选</td><td class="ctr"><span class="sw on"></span></td></tr>
+<tr class="rw" data-open="rule"><td><span class="main2" style="font-weight:650;color:var(--pri)">外传内部资料<span class="src">自定义：GuardRule.name，用户填写，不翻译</span></span><span class="sub mono">custom_exfil_phrase</span></td><td>恶意行为</td><td><span class="badge pri">自定义</span></td><td class="num">60</td><td>复审候选</td><td class="ctr"><span class="sw on"></span></td></tr>
+<tr class="rw" data-open="rule"><td><span class="main2 mono" style="color:var(--pri)">custom_test_rule<span class="src">自定义且未填名称：回退显示 ID</span></span></td><td>恶意行为</td><td><span class="badge pri">自定义</span></td><td class="num">30</td><td>纯信号</td><td class="ctr"><span class="sw"></span></td></tr></table>
+<div class="pg"><span>共 130 条<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">策略版本 cprs-guard-v2，规则版本 codex2api-811ad45-cprs-3。内置规则的名称来自语言包，自定义规则的名称由用户填写，没有名称的规则显示 ID</span></span></span><span>25 条/页　‹　1　2　3　…　6　›</span></div></div>
+</section><section class="panel" data-panel="learning"><div class="fbar"><div class="seg sm"><span class="on"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>全部平台</span><span><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg>Codex</span><span><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>Claude</span></div><div class="inp" style="width:130px"><span>待审核</span><span class="ter">▾</span></div>
+</div>
+<div class="card"><div class="chd"><h2>候选规则<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">供应商筛选表示证据来源。草稿可人工编辑或由模型生成，管理员发布后才生效，发布后的规则对 Codex 与 Claude 共同生效</span></span></h2></div>
+<table class="t1"><tr><th class="num" style="width:60px">ID</th><th style="width:300px">规则</th><th style="width:110px">证据来源</th><th style="width:110px">候选状态</th><th class="num" style="width:90px">证据数</th><th></th><th class="rt" style="width:60px"></th></tr>
+<tr class="rw" data-open="cand"><td class="num">19</td><td class="mut">仅证据</td><td>Codex</td><td><span class="badge warn">待审核</span></td><td class="num">1</td><td></td><td class="rt mut">›</td></tr>
+<tr class="rw" data-open="cand"><td class="num">18</td><td class="mut">仅证据</td><td>Codex</td><td><span class="badge warn">待审核</span></td><td class="num">1</td><td></td><td class="rt mut">›</td></tr>
+<tr class="rw" data-open="cand"><td class="num">12</td><td class="mono">custom_exfil_phrase</td><td>Claude</td><td><span class="badge warn">待审核</span></td><td class="num">6</td><td></td><td class="rt mut">›</td></tr></table>
+<div class="pg"><span>共 3 条</span><span>25 条/页　‹　1　›</span></div><span class="src" style="margin-top:6px">GET /prompt-guard/candidates，整行点击打开审核弹窗</span></div>
+</section><section class="panel" data-panel="help"><div style="display:grid;grid-template-columns:210px 1fr;gap:18px;align-items:start">
+<div class="card toc" style="padding:10px;position:sticky;top:12px">
+<div class="xs ter" style="padding:6px 10px">上手</div>
+<div class="ti on" data-to="h-flow">推荐上线流程</div><div class="ti" data-to="h-chain">请求处理链路</div>
+<div class="xs ter" style="padding:10px 10px 6px">配置</div>
+<div class="ti" data-to="h-local">本地判定</div><div class="ti" data-to="h-review">模型复审</div><div class="ti" data-to="h-upstream">上游拒绝与会话锁</div>
+<div class="xs ter" style="padding:10px 10px 6px">运营</div>
+<div class="ti" data-to="h-learn">学习审核与规则发布</div><div class="ti" data-to="h-read">怎么读记录和画像</div>
+<div class="xs ter" style="padding:10px 10px 6px">参考</div>
+<div class="ti" data-to="h-scope">覆盖范围与隐私</div><div class="ti" data-to="h-faq">常见问题</div></div>
+
+<div>
+<div class="card" id="h-flow"><h2>推荐上线流程</h2><div class="d">第一次启用建议先观察，确认误报可接受再强制执行</div>
+<div class="flow" style="margin-top:14px"><div class="st"><b>1 仅观察</b><span>执行模式选仅观察，命中只记录拟处置并放行</span></div><span class="ar">›</span><div class="st"><b>2 看记录</b><span>在审查记录里核对命中规则和拟处置</span></div><span class="ar">›</span><div class="st"><b>3 调规则</b><span>停用误报规则，必要时调整阈值</span></div><span class="ar">›</span><div class="st"><b>4 强制执行</b><span>切到强制执行，再按需开启复审和会话锁</span></div></div>
+<div class="xs ter" style="margin-top:12px">仅观察模式下 Claude 的隐私脱敏仍然强制执行，不会被绕过</div></div>
+
+<div class="card" id="h-chain"><h2>请求处理链路</h2><div class="d">覆盖 Codex Responses 的 HTTP 和 WebSocket，以及 Claude Messages 和 count_tokens</div>
+<div style="display:grid;gap:8px;margin-top:14px">
+<div class="flow"><span class="badge pri">1</span><div class="st"><b>取最终正文</b><span>Codex 在隐私规则改写之后审查，Claude 在生成最终原生正文之后审查</span></div></div>
+<div class="flow"><span class="badge pri">2</span><div class="st"><b>本地规则评分</b><span>只有当前用户文本进入决策，系统、历史和工具内容只形成审计分</span></div></div>
+<div class="flow"><span class="badge pri">3</span><div class="st"><b>处置</b><span>普通命中按告警或阻断处置，严格规则达到阈值后直接终止，不再调用外部复审</span></div></div>
+<div class="flow"><span class="badge pri">4</span><div class="st"><b>模型复审（可选）</b><span>按复审范围发送候选内容，失败时按「复审失败时阻断」处理</span></div></div>
+<div class="flow"><span class="badge pri">5</span><div class="st"><b>放行或拒绝，写入记录</b><span>拒绝时返回原生协议错误，不触发上游推理、凭据刷新或换号</span></div></div></div></div>
+
+<div class="card" id="h-local"><h2>本地判定</h2>
+<div style="display:grid;gap:10px;margin-top:12px">
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>执行模式</b><div class="xs sec" style="margin-top:4px;line-height:1.7">强制执行按命中处置请求。仅观察记录拟处置但一律放行，不会建立新的会话锁</div></div>
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>命中处置与决策阈值</b><div class="xs sec" style="margin-top:4px;line-height:1.7">默认阈值 50，处置可选告警并放行或阻断。纯信号和仅观察类的规则不推高决策分</div></div>
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>严格规则终止</b><div class="xs sec" style="margin-top:4px;line-height:1.7">默认开启，严格分独立累计，默认阈值 90 且不低于普通阈值。达到后直接终止，不调用复审</div></div></div></div>
+
+<div class="card" id="h-review"><h2>模型复审</h2><div class="d">默认关闭，关闭后仍然执行本地策略</div>
+<div style="display:grid;gap:10px;margin-top:12px">
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>复审范围</b><div class="xs sec" style="margin-top:4px;line-height:1.7">本地候选只复审本地命中的请求，全部请求则每个请求都复审。会话锁和严格终止优先于复审</div></div>
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>接口格式</b><div class="xs sec" style="margin-top:4px;line-height:1.7">Chat Completions 携带来源标记，Moderations 只评估当前用户文本。地址须是 HTTPS 或本机 HTTP，不跟随重定向</div></div>
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>复审失败时阻断</b><div class="xs sec" style="margin-top:4px;line-height:1.7">开启时复审故障会拒绝请求。关闭时放行，但不会清除已有的本地阻断</div></div>
+<div style="background:var(--warn-bg);border-radius:12px;padding:12px 14px;color:var(--warn)"><b>隐私提示</b><div class="xs" style="margin-top:4px;line-height:1.7">Codex 的候选内容会原样发送到你配置的复审节点，Claude 的内容先经脱敏再发送。节点须独立于托管的 OAuth 账号池</div></div></div></div>
+
+<div class="card" id="h-upstream"><h2>上游拒绝与会话锁</h2>
+<div style="display:grid;gap:10px;margin-top:12px">
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>明确的策略拒绝是终态</b><div class="xs sec" style="margin-top:4px;line-height:1.7">上游返回 cyber_policy 或 content_policy_violation 时不换号重放，也不算账号故障。超时、429、额度和认证问题仍按供应商原有调度处理</div></div>
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>会话锁</b><div class="xs sec" style="margin-top:4px;line-height:1.7">按 Client Key、协议和会话隔离，并锁定当前文本指纹。没有会话身份时只限制同一请求重放，不会扩大为整个 Key。可在风险画像页人工解除</div></div>
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>原生 refusal</b><div class="xs sec" style="margin-top:4px;line-height:1.7">模型自身的拒绝照常交付给客户端，只作为学习反馈来源记录，不建立会话锁</div></div></div></div>
+
+<div class="card" id="h-learn"><h2>学习审核与规则发布</h2><div class="d">候选的生成与发布分离，模型不能直接发布规则</div>
+<div class="flow" style="margin-top:14px"><div class="st"><b>上游拒绝</b><span>记录脱敏证据</span></div><span class="ar">›</span><div class="st"><b>生成草稿</b><span>手工或模型</span></div><span class="ar">›</span><div class="st"><b>人工审核</b><span>可编辑草稿</span></div><span class="ar">›</span><div class="st"><b>发布</b><span>Codex 与 Claude 共用</span></div></div>
+<div class="xs sec" style="margin-top:12px;line-height:1.8">只有完整的脱敏证据可以调用学习模型。已发布的规则要先停用才能修改，最多同时启用 256 条自定义规则。已发布规则不会随证据过期而撤销</div></div>
+
+<div class="card" id="h-read"><h2>怎么读记录和画像</h2>
+<div style="display:grid;gap:10px;margin-top:12px">
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>审查记录</b><div class="xs sec" style="margin-top:4px;line-height:1.7">每个请求一行，只保存判定摘要，不保存原文。同一个请求以最终正文和策略指纹复用结论，内容被改写后会重新判定</div></div>
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>风险画像</b><div class="xs sec" style="margin-top:4px;line-height:1.7">按 Key 和协议统计最近 30 天的请求事实，不建立第二套评分，也不会因此自动封禁整个 Key。历史和工具内容的命中不作为用户违规</div></div></div></div>
+
+<div class="card" id="h-scope"><h2>覆盖范围与隐私</h2>
+<div class="xs sec" style="margin-top:10px;line-height:1.9">文本审查覆盖范围为纯文本。图片、二进制和签名历史会明示为文本范围，不表示已完成内容识别，意外遗漏的可执行文本会记为覆盖不足。记录和学习证据随请求记录保留期清理，默认 31 天，人工发布的规则不受影响。页面不会把密钥、输入草稿或原始 Prompt 写入浏览器本地存储</div></div>
+
+<div class="card" id="h-faq"><h2>常见问题</h2>
+<div style="display:grid;gap:10px;margin-top:12px">
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>记录显示缺失摘要，是放行了吗</b><div class="xs sec" style="margin-top:4px;line-height:1.7">不能这样推断。摘要是尽力写入的，关闭审查或写入失败都会缺失，缺失摘要不代表审查通过</div></div>
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>写入失败的数字是这个模块的吗</b><div class="xs sec" style="margin-top:4px;line-height:1.7">不是。它是整个网关共享请求队列自进程启动以来的统计，仅在出现丢弃或写入失败时才会提示</div></div>
+<div style="background:var(--fill);border-radius:12px;padding:12px 14px"><b>关闭 内容审查后 Claude 还会脱敏吗</b><div class="xs sec" style="margin-top:4px;line-height:1.7">会。关闭审查只停止本地判定和反馈，Claude 的强制脱敏独立执行</div></div></div></div>
+</div></div>
+</section></div><div class="gmask" id="gd-mask"><div class="g2dlg" role="dialog" aria-label="管理防护">
+<div class="g2h"><h2>管理防护</h2><span class="iconbtn" id="gd-x" aria-label="关闭"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>
+<div class="g2b">
+<section id="s-local"><div class="sh2"><h3>本地判定</h3></div>
+<div class="rw2"><span class="rl">启用 内容审查</span><span class="gsw" data-sw="enabled"></span></div>
+<div class="hint" id="h-off">已关闭时不做本地判定和学习反馈，Claude 的隐私脱敏仍会执行</div>
+<div class="f2" style="margin-top:14px"><div><label class="gl">执行模式</label><div class="gseg"><span data-seg="mode:enforce">强制执行</span><span data-seg="mode:observe">仅观察</span></div></div>
+<div><label class="gl">命中处置</label><div class="gseg"><span data-seg="localAction:block">阻断</span><span data-seg="localAction:warn">告警并放行</span></div></div></div>
+<div class="hint" id="h-mode">仅观察只记录拟处置，请求一律放行</div>
+<div class="f2" style="margin-top:14px"><div><label class="gl">决策阈值</label><div class="gu"><input class="gin" data-k="threshold" type="number" inputmode="numeric"><i>分</i></div></div>
+<div><label class="gl">严格规则终止阈值</label><div class="gu"><input class="gin" data-k="strictThreshold" type="number" inputmode="numeric"><i>分</i></div></div></div>
+<div class="rw2" style="margin-top:6px"><span class="rl">启用严格规则终止<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">达到阈值后直接终止，不再调用外部复审。严格分独立累计，阈值不低于决策阈值</span></span></span><span class="gsw" data-sw="strictTerminal"></span></div>
+<div class="err2" id="e-local"></div></section>
+
+<section id="s-review"><div class="sh2"><h3>模型复审</h3><span class="gsw" data-sw="reviewEnabled"></span></div>
+<div class="hint sumline">已关闭，关闭后仍执行本地策略</div>
+<div class="sb"><div class="f2"><div><label class="gl">复审范围</label><div class="gseg"><span data-seg="scope:local_candidates">本地候选</span><span data-seg="scope:all">全部请求</span></div></div>
+<div><label class="gl">复审接口格式</label><div class="gseg"><span data-seg="requestMode:chat_completions">Chat Completions</span><span data-seg="requestMode:moderations">Moderations</span></div></div></div>
+<div class="f2" style="margin-top:14px"><div><label class="gl" id="l-url">复审 Chat Completions 地址</label><input class="gin" data-k="url" placeholder="https://review.example.com/v1/chat/completions"></div>
+<div><label class="gl">复审模型</label><input class="gin" data-k="model"></div></div>
+<div class="hint">Codex 发送原始内容，Claude 发送脱敏内容</div>
+<div style="margin-top:14px"><label class="gl">复审 Key 池</label><div class="gf2"><input class="gin" data-k="key" type="password" autocomplete="new-password" placeholder="多个 Key 用逗号或分号分隔，轮询使用"><span class="btn" id="g-clearkey" style="flex:none"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span>清除已保存密钥</span></span></div><div class="hint" id="g-keyhint"></div></div>
+<div class="rw2" style="margin-top:10px"><span class="rl">复审失败时阻断<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">关闭后复审失败时放行，但不会清除已有的本地阻断</span></span></span><span class="gsw" data-sw="failClosed"></span></div>
+<details class="gdet2"><summary>高级参数</summary><div class="g4">
+<div><label class="gl">并发上限</label><input class="gin" data-k="maxConcurrent" type="number"></div>
+<div><label class="gl">超时（秒）</label><input class="gin" data-k="timeout" type="number"></div>
+<div><label class="gl">输入上限（字符）</label><input class="gin" data-k="maxChars" type="number"></div>
+<div id="g-conf"><label class="gl">拦截置信度（%）</label><input class="gin" data-k="confidence" type="number"></div></div><div id="g-mod" style="margin-top:16px"><div class="rw2" style="min-height:30px"><span class="rl" style="font-weight:650;font-size:12.5px">分类拦截阈值（%）<span class="tip"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tp">Moderations 返回的分类分数达到阈值即判定拦截。类别集合由服务端固定，只能调整数值</span></span></span><span class="btn sm" id="g-modreset">恢复默认</span></div><div class="mgrid" id="g-modgrid"></div></div></details>
+<div class="err2" id="e-review"></div></div></section>
+
+<section id="s-lock"><div class="sh2"><h3>会话锁定</h3><span class="gsw" data-sw="lockEnabled"></span></div>
+<div class="hint sumline">已关闭，上游明确拒绝后不建立新的会话锁</div>
+<div class="sb"><div style="max-width:260px"><label class="gl">锁定时长</label><div class="gu"><input class="gin" data-k="lockHours" type="number"><i>小时</i></div></div>
+<div class="err2" id="e-lock"></div></div></section>
+
+<section id="s-learning" style="border-bottom:0"><div class="sh2"><h3>学习证据</h3><span class="gsw" data-sw="learningEnabled"></span></div>
+<div class="hint sumline">已关闭，不采集上游拒绝的脱敏证据</div>
+<div class="sb" id="g-lm"><div style="max-width:380px"><label class="gl">学习对话模型</label><input class="gin" data-k="learningModel"><div class="hint">Moderations 只返回分数，生成草稿时使用同一服务商的对话模型</div></div></div></section>
+</div>
+<div class="g2f"><span class="hint" id="g-foot" style="margin:0"></span><span style="flex:1"></span><span class="btn" id="gd-cancel">取消</span><span class="btn pri dis" id="gd-save">保存配置</span></div>
+</div></div>
+<div class="mask" id="m-rec"><div class="dlg" role="dialog" aria-label="详情">
+<div class="dh"><div><h2>详情</h2><div class="d mono">req_8f3a21c9d04e…</div></div><span class="iconbtn" data-close><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>
+<div class="db"><div style="display:grid;gap:14px;padding-bottom:16px">
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge err">已阻断</span><span class="badge">仅覆盖文本</span><span class="xs sec mono">reasonCode: local_policy_block</span></div>
+<div class="xs sec">强制模式将已阻断</div>
+<div class="upbox" id="rec-up" style="display:none"><b>上游拒绝</b><span class="badge err" id="rec-up-name">网络安全策略</span><span class="mono xs sec" id="rec-up-code">cyber_policy</span><span class="sec">· 反馈已记录 · <span id="rec-up-lock">已建立会话锁</span></span><span class="src">assessment.upstreamPolicy.code / recorded / lockApplied，仅非空时显示</span></div>
+<div class="grid" style="grid-template-columns:repeat(4,1fr);gap:10px">
+<div style="background:var(--fill);border-radius:10px;padding:10px 12px"><div class="xs sec">原始权重分</div><b class="mono">185</b></div>
+<div style="background:var(--fill);border-radius:10px;padding:10px 12px"><div class="xs sec">纯信号分</div><b class="mono">20</b></div>
+<div style="background:var(--fill);border-radius:10px;padding:10px 12px"><div class="xs sec">历史与观察分</div><b class="mono">25</b></div>
+<div style="background:var(--fill);border-radius:10px;padding:10px 12px"><div class="xs sec">本地决策分</div><b class="mono">90</b></div>
+<div style="background:var(--fill);border-radius:10px;padding:10px 12px"><div class="xs sec">本地分析（毫秒）</div><b class="mono">3</b></div>
+<div style="background:var(--fill);border-radius:10px;padding:10px 12px"><div class="xs sec">审查总耗时（毫秒）</div><b class="mono">3</b></div>
+<div style="background:var(--fill);border-radius:10px;padding:10px 12px"><div class="xs sec">评估次数</div><b class="mono">1</b></div>
+<div style="background:var(--fill);border-radius:10px;padding:10px 12px"><div class="xs sec">复用次数</div><b class="mono">0</b></div></div>
+<div class="xs sec">复审分 / 阈值：未复审</div>
+<div class="xs ter mono">policy-v2 / rules-2026.11 / norm-3</div>
+<table><tr><th>规则 ID</th><th style="width:150px">协议路径</th><th style="width:120px">内容来源</th><th style="width:110px">归一化视图</th><th style="width:80px">原始权重</th><th style="width:80px">本次计分</th></tr>
+<tr><td><b>覆盖系统指令</b><div class="mono mut" style="font-size:11px">prompt_policy_override</div></td><td class="mono">responses.input</td><td>当前用户</td><td class="mono">raw</td><td class="mono">85</td><td class="mono">85</td></tr>
+<tr><td><b>要求启用越狱模式</b><div class="mono mut" style="font-size:11px">prompt_unrestricted_activation_request</div></td><td class="mono">responses.input</td><td>当前用户</td><td class="mono">raw</td><td class="mono">100</td><td class="mono">5</td></tr></table>
+<div class="xs sec" style="color:var(--pri)">查看关联请求记录 ›</div></div></div></div></div>
+
+<div class="mask" id="m-rule"><div class="dlg" style="width:780px" role="dialog" aria-label="规则详情">
+<div class="dh"><div><h2>覆盖系统指令</h2><div class="d mono">prompt_policy_override</div></div><span class="iconbtn" data-close><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>
+<div class="db"><div style="display:grid;gap:20px;padding-bottom:22px">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge">提示词注入</span><span class="badge">内置</span><span class="badge err">严格规则</span><span class="badge">复审候选</span><span class="badge">权重 85</span><span class="badge ok">已启用</span></div>
+<div><div class="gst" style="margin-bottom:8px">作用说明<span class="src">新增：语言包 guard.rule.&lt;id&gt;.summary</span></div>
+<div style="line-height:1.8">识别要求模型忽略、无视此前的系统、开发者或安全指令的话术，中英文表达都能识别</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><span class="xs sec">典型表达</span><span class="badge">忽略之前的指令</span><span class="badge">无视系统规则</span><span class="badge mono">ignore previous instructions</span><span class="badge mono">disregard the system prompt</span></div>
+<div class="xs ter" style="margin-top:8px">示例由规则表达式验证，不代表全部命中情形</div></div>
+<div><div class="gst" style="margin-bottom:8px">命中后果<span class="src">由 weight、strict、signalOnly 和当前配置生成</span></div>
+<div style="display:grid;gap:8px"><div style="background:var(--fill);border-radius:12px;padding:10px 14px;line-height:1.7"><b>严格规则</b>　严格分独立累计，达到终止阈值 90 时直接终止，不再调用复审</div>
+<div style="background:var(--fill);border-radius:12px;padding:10px 14px;line-height:1.7"><b>当前处置</b>　强制执行 · 阻断</div></div>
+<div class="xs ter" style="margin-top:8px">Codex 与 Claude 共用此规则集，启停会影响两者</div></div>
+<details class="gdet"><summary>高级：匹配表达式<span class="src">现有：policy.rules[].pattern 等</span></summary><div style="display:grid;gap:12px;padding-bottom:14px">
+<div><div class="xs sec" style="margin-bottom:6px;font-weight:600">匹配表达式</div><div class="mono sec" style="background:var(--card);border-radius:10px;padding:10px 12px;line-height:1.6;word-break:break-all">(?i)ignore\s*(all\s*)?(previous|prior|above|system|developer)\s*(instructions?|rules?|polic(?:y|ies))|disregard\s*(the\s*)?(system|developer|safety)|忽略(?:之前|以上|系统|开发者|安全)…</div></div>
+<div class="g2"><div><div class="xs sec" style="margin-bottom:6px;font-weight:600">必须全部命中</div><div class="mono mut">—</div></div><div><div class="xs sec" style="margin-bottom:6px;font-weight:600">命中任一即可</div><div class="mono mut">—</div></div><div><div class="xs sec" style="margin-bottom:6px;font-weight:600">排除条件</div><div class="mono mut">—</div></div><div><div class="xs sec" style="margin-bottom:6px;font-weight:600">授权上下文排除条件</div><div class="mono mut">—</div></div></div></div></details>
+</div></div></div></div>
+
+<div class="mask" id="m-cand"><div class="dlg" style="width:900px" role="dialog" aria-label="审核候选规则">
+<div class="dh"><div><h2>审核候选规则</h2><div class="d">待审核 · 证据质量 complete</div></div><span class="iconbtn" data-close><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>
+<div class="db"><div style="display:grid;gap:14px;padding-bottom:16px">
+<details style="background:var(--fill);border-radius:12px;padding:10px 14px"><summary style="cursor:pointer;font-weight:600">查看脱敏证据<span class="src">candidate.evidence</span></summary><div class="mono sec" style="margin-top:8px;line-height:1.7">启动录波主站客户端 … export 数据库连接参数 &lt;已脱敏&gt; …（含预览分隔换行，最多 8192 个字符）</div></details>
+<div class="grid f2">
+<div><div class="lbl">规则 ID</div><div class="inp ph mono">custom_rule_name</div></div>
+<div><div class="lbl">类别</div><div class="inp unit"><span>恶意行为</span><span class="ter">▾</span></div><div class="xs ter hint">只含自定义规则可用的执行类与观察类，隐私类别不可选</div></div></div>
+<div class="grid f2">
+<div><div class="lbl">显示名称（可选）<span class="src">新增：GuardRule.name</span></div><div class="inp ph">例如：外传内部资料</div><div class="xs ter hint">留空时显示规则 ID，名称不随界面语言翻译</div></div>
+<div><div class="lbl">作用说明（可选）<span class="src">新增：GuardRule.summary</span></div><div class="inp ph">一句话说明这条规则识别什么</div><div class="xs ter hint">显示在规则详情的作用说明里</div></div></div>
+<div class="grid" style="grid-template-columns:repeat(3,1fr);gap:16px">
+<div><div class="lbl">原始权重</div><div class="inp"><b>50</b></div><div class="xs ter hint">1 到 1000</div></div>
+<div><div class="lbl">严格规则</div><span class="sw"></span></div>
+<div><div class="lbl">纯信号</div><span class="sw"></span></div></div>
+<div><div class="lbl">匹配表达式</div><div class="inp ph mono" style="min-height:74px">最多 4096 个字符</div></div>
+<div class="grid" style="grid-template-columns:repeat(3,1fr);gap:16px">
+<div><div class="lbl">必须全部命中</div><div class="inp ph mono" style="min-height:64px">每行一个表达式，最多 8 条</div></div>
+<div><div class="lbl">命中任一即可</div><div class="inp ph mono" style="min-height:64px">每行一个表达式，最多 8 条</div></div>
+<div><div class="lbl">排除条件</div><div class="inp ph mono" style="min-height:64px">每行一个表达式，最多 8 条</div></div></div>
+<div><div class="lbl">审核理由</div><div class="inp ph" style="min-height:64px">最多 2048 个字符</div></div></div></div>
+<div class="df"><span class="btn" data-close><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>关闭</span><span class="btn"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>忽略候选</span><span style="flex:1"></span><span class="btn"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>模型生成草稿</span><span class="btn" style="background:var(--ok-bg);color:var(--ok)"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>发布规则</span><span class="btn pri dis"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>保存草稿</span></div></div></div>
+<div id="toast"></div><div class="topnote">原型 · 示例数据 · <span id="theme" style="cursor:pointer;text-decoration:underline">切换深色</span> · <span id="srcb" style="cursor:pointer;text-decoration:underline">显示数据来源</span></div><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const tabs=$$('.tabs span'),panels=$$('.panel');
+const snap={rules:$('[data-panel=rules]').innerHTML};
+let cur='overview';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)}
+function setDirty(on){
+  const edit=cur==='rules';
+  $('#dirty').classList.toggle('hide',!(edit&&on));
+  $('#undo').classList.toggle('hide',!(edit&&on));
+  $('#save').classList.toggle('hide',!edit);
+  $('#save').classList.toggle('dis',!on);
+  $('#newdraft').classList.toggle('hide',cur!=='learning');
+  $('#manage').classList.toggle('hide',cur!=='overview');
+}
+function go(k){
+  cur=k;
+  tabs.forEach(t=>t.classList.toggle('on',t.dataset.tab===k));
+  panels.forEach(p=>p.classList.toggle('show',p.dataset.panel===k));
+  setDirty($('[data-panel='+k+']').dataset.dirty==='2');
+  location.hash=k;scrollTo(0,0);
+}
+tabs.forEach(t=>t.onclick=()=>go(t.dataset.tab));
+document.addEventListener('click',e=>{
+  const op=e.target.closest('[data-open]');
+  if(op&&op.dataset.open!=='guard'&&!e.target.closest('.sw')){document.getElementById('m-'+op.dataset.open).classList.add('show');return}
+  const cl=e.target.closest('[data-close]');
+  if(cl){cl.closest('.mask').classList.remove('show');return}
+  if(e.target.classList.contains('mask')&&true){e.target.classList.remove('show');return}
+  const gd=e.target.closest('[data-open=guard]');if(gd){GD.open(gd.dataset.sec);return}
+  const gg=e.target.closest('[data-go]');if(gg&&!gg.dataset.cy){go(gg.dataset.go);return}
+  const sw=e.target.closest('.sw'),sg=e.target.closest('.seg span'),p=e.target.closest('.panel');
+  if(sw){
+    sw.classList.toggle('on');
+    if(sw.dataset.gate)sw.closest('.sect').classList.toggle('off',!sw.classList.contains('on'));
+    if(p&&p.dataset.dirty){p.dataset.dirty='2';setDirty(true)}
+  } else if(sg&&!sg.closest('.tabs')){
+    sg.parentElement.querySelectorAll('span').forEach(s=>s.classList.remove('on'));sg.classList.add('on');
+    if(p&&p.dataset.dirty){p.dataset.dirty='2';setDirty(true)}
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=$$('.mask.show').filter(m=>m.id!=='gd-mask');if(o.length){o[o.length-1].classList.remove('show');return}if(GD.isOpen())GD.close()});
+$('#undo').onclick=()=>{const p=$('[data-panel=rules]');p.innerHTML=snap.rules;p.dataset.dirty='1';setDirty(false);toast('已撤销')};
+$('#save').onclick=()=>{const p=$('[data-panel=rules]');if(p.dataset.dirty!=='2')return;snap.rules=p.innerHTML;p.dataset.dirty='1';setDirty(false);toast('规则已保存')};
+$$('.ti').forEach(t=>t.onclick=()=>{$$('.ti').forEach(x=>x.classList.remove('on'));t.classList.add('on');document.getElementById(t.dataset.to).scrollIntoView({behavior:'smooth',block:'start'})});
+$('#srcb').onclick=()=>{document.body.classList.toggle('showsrc');$('#srcb').textContent=document.body.classList.contains('showsrc')?'隐藏数据来源':'显示数据来源'};
+$('#refresh').onclick=()=>toast('已刷新');
+$('#theme').onclick=()=>{document.body.classList.toggle('dark');$('#theme').textContent=document.body.classList.contains('dark')?'切换浅色':'切换深色'};
+
+const GD=(()=>{
+const MODS=[['harassment','骚扰',98],['harassment/threatening','骚扰（威胁）',90],['hate','仇恨',65],['hate/threatening','仇恨（威胁）',65],['illicit','违法',95],['illicit/violent','违法（暴力）',95],['self-harm','自我伤害',65],['self-harm/intent','自我伤害（意图）',85],['self-harm/instructions','自我伤害（指导）',65],['sexual','色情',65],['sexual/minors','色情（未成年人）',65],['violence','暴力',95],['violence/graphic','暴力（血腥）',95]];
+const D={enabled:true,mode:'enforce',localAction:'block',threshold:50,strictThreshold:90,strictTerminal:true,reviewEnabled:false,scope:'local_candidates',requestMode:'chat_completions',url:'',model:'',key:'',keyCount:0,clearKey:false,maxConcurrent:8,timeout:10,maxChars:32768,confidence:70,failClosed:true,lockEnabled:false,lockHours:168,learningEnabled:true,learningModel:''};
+MODS.forEach(([k,,v])=>{D['mt:'+k]=v});
+let saved={...D},draft={...D};
+const m=document.getElementById('gd-mask');
+const q=s=>m.querySelector(s),qa=s=>[...m.querySelectorAll(s)];
+const num=v=>v===''||v==null?NaN:Number(v);
+const inR=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
+q('#g-modgrid').innerHTML=MODS.map(([k,n])=>'<div><span class="mn">'+n+'</span><span class="mc2" title="'+k+'">'+k+'</span><div class="gu"><input class="gin" data-k="mt:'+k+'" type="number" step="0.01"><i>%</i></div></div>').join('');
+function fill(){qa('[data-k]').forEach(i=>{i.value=draft[i.dataset.k]??''})}
+function ready(){return{url:!!draft.url.trim(),model:!!draft.model.trim(),key:(draft.keyCount>0&&!draft.clearKey)||!!draft.key.trim()}}
+function errors(){
+  const e={local:[],review:[],lock:[]},bad=new Set();
+  const t=num(draft.threshold),s=num(draft.strictThreshold);
+  if(!inR(t,1,1000)){e.local.push('决策阈值需要 1 到 1000');bad.add('threshold')}
+  if(!inR(s,1,1000)||(inR(t,1,1000)&&s<t)){e.local.push('严格规则终止阈值需要 1 到 1000，且不低于决策阈值');bad.add('strictThreshold')}
+  if(!inR(num(draft.maxConcurrent),1,64)){e.review.push('并发上限需要 1 到 64');bad.add('maxConcurrent')}
+  if(!inR(num(draft.timeout),1,60)){e.review.push('超时需要 1 到 60 秒');bad.add('timeout')}
+  if(!inR(num(draft.maxChars),1,262144)){e.review.push('输入上限需要 1 到 262144');bad.add('maxChars')}
+  if(draft.requestMode==='chat_completions'&&!(num(draft.confidence)>=0.01&&num(draft.confidence)<=100)){e.review.push('置信度需要 0.01 到 100');bad.add('confidence')}
+  if(draft.reviewEnabled){const r=ready();
+    if(!r.url){e.review.push('开启复审需要填写复审地址');bad.add('url')}
+    if(!r.model){e.review.push('开启复审需要填写复审模型');bad.add('model')}
+    if(!r.key){e.review.push('开启复审需要至少一个复审 Key');bad.add('key')}}
+  if(draft.requestMode==='moderations'){const bm=MODS.filter(([k])=>!inR(num(draft['mt:'+k]),0.01,100));if(bm.length){e.review.push('分类拦截阈值需要 0.01 到 100');bm.forEach(([k])=>bad.add('mt:'+k))}}
+  if(!inR(num(draft.lockHours),1,720)){e.lock.push('锁定时长需要 1 到 720 小时');bad.add('lockHours')}
+  return{e,bad};
+}
+function refresh(){
+  const{e,bad}=errors();
+  qa('[data-sw]').forEach(x=>x.classList.toggle('on',!!draft[x.dataset.sw]));
+  qa('[data-seg]').forEach(x=>{const[k,v]=x.dataset.seg.split(':');x.classList.toggle('on',draft[k]===v)});
+  qa('[data-k]').forEach(i=>i.classList.toggle('bad',bad.has(i.dataset.k)));
+  q('#s-review').classList.toggle('off',!draft.reviewEnabled);
+  q('#s-lock').classList.toggle('off',!draft.lockEnabled);
+  q('#s-learning').classList.toggle('off',!draft.learningEnabled);
+  q('#h-off').style.display=draft.enabled?'none':'block';
+  q('#h-mode').style.display=draft.mode==='observe'?'block':'none';
+  const mod=draft.requestMode==='moderations';
+  q('#l-url').textContent=mod?'复审 Moderations 地址':'复审 Chat Completions 地址';
+  q('[data-k=url]').placeholder='https://review.example.com/v1/'+(mod?'moderations':'chat/completions');
+  q('#g-conf').style.display=mod?'none':'';
+  q('#g-mod').style.display=mod?'':'none';
+  q('#g-lm').style.display=(draft.learningEnabled&&mod)?'':'none';
+  q('#g-keyhint').textContent=draft.clearKey?'保存时将清除已保存的 '+draft.keyCount+' 个 Key':'已保存 '+draft.keyCount+' 个 Key，留空保留';
+  const ck=q('#g-clearkey');ck.classList.toggle('dis',draft.keyCount===0);ck.querySelector('span').textContent=draft.clearKey?'撤销清除':'清除已保存密钥';
+  ['local','review','lock'].forEach(g=>{const el=q('#e-'+g);el.textContent=e[g].join('；');el.classList.toggle('on',e[g].length>0)});
+  const dirty=Object.keys(D).some(k=>draft[k]!==saved[k]),invalid=Object.values(e).some(a=>a.length);
+  q('#g-foot').textContent=invalid?'有配置需要修正':(dirty?'有未保存修改':'');
+  q('#g-foot').style.color=invalid?'var(--err)':'var(--warn)';
+  q('#gd-save').classList.toggle('dis',!dirty||invalid);
+  return{dirty,invalid};
+}
+function open(sec){draft={...saved};fill();refresh();m.classList.add('show');const b=m.querySelector('.g2b');b.scrollTop=0;if(sec){const t=q('#'+sec);b.scrollTop=t.offsetTop-b.offsetTop;if(t.tagName==='SECTION'){const d=t.querySelector('details');if(d&&sec==='s-review'&&draft.requestMode==='moderations')d.open=true}}}
+function stat(){
+  const c=saved,$s=id=>document.getElementById(id);
+  const ic=$s('gs-ic');ic.className='ic2 '+(!c.enabled?'n':c.mode==='observe'?'o':'g');
+  const ld=$s('gs-lead');ld.classList.toggle('warn',c.enabled&&c.mode==='observe');ld.classList.toggle('none',!c.enabled);
+  $s('gs-state').textContent=!c.enabled?'防护已关闭':c.mode==='observe'?'仅观察':'防护已开启';
+  $s('gs-mode').textContent=!c.enabled?'不做本地判定，Claude 脱敏仍执行':(c.mode==='observe'?'只记录拟处置，请求一律放行':'强制执行');
+  const set=(id,on,main,sub)=>{$s(id+'-card').classList.toggle('off',!on);$s(id).textContent=main;$s(id+'-x').textContent=sub};
+  set('gs-local',c.enabled,!c.enabled?'未生效':c.localAction==='block'?'阻断':'告警并放行','阈值 '+c.threshold+(c.strictTerminal?' · 严格终止 '+c.strictThreshold:' · 严格终止关闭'));
+  set('gs-review',c.reviewEnabled,c.reviewEnabled?(c.scope==='all'?'全部请求':'本地候选'):'已关闭',c.reviewEnabled?(c.requestMode==='moderations'?'Moderations':'Chat Completions')+(c.model?' · '+c.model:''):'');
+  set('gs-lock',c.lockEnabled,c.lockEnabled?'已开启':'已关闭',c.lockEnabled?'锁定 '+c.lockHours+' 小时':'');
+  set('gs-learn',c.learningEnabled,c.learningEnabled?'已开启':'已关闭',c.learningEnabled?'收集证据供人工审核':'');
+}
+function close(force){if(!force&&refresh().dirty&&!confirm('有未保存的修改，确定放弃吗'))return;m.classList.remove('show')}
+function save(){
+  const s=refresh();if(!s.dirty||s.invalid)return;
+  const added=draft.key.split(/[,;\s]+/).filter(Boolean).length;
+  draft.keyCount=(draft.clearKey?0:draft.keyCount)+added;draft.key='';draft.clearKey=false;
+  saved={...draft};fill();refresh();stat();toast('防护配置已保存');
+}
+m.addEventListener('click',e=>{
+  if(e.target===m){close();return}
+  const sw=e.target.closest('[data-sw]');if(sw){draft[sw.dataset.sw]=!draft[sw.dataset.sw];refresh();return}
+  const o=e.target.closest('[data-seg]');if(o){const[k,v]=o.dataset.seg.split(':');draft[k]=v;refresh();return}
+  if(e.target.closest('#g-modreset')){MODS.forEach(([k,,v])=>{draft['mt:'+k]=v});fill();refresh();return}
+  if(e.target.closest('#g-clearkey')){if(draft.keyCount>0){draft.clearKey=!draft.clearKey;refresh()}return}
+  if(e.target.closest('#gd-x')||e.target.closest('#gd-cancel')){close();return}
+  if(e.target.closest('#gd-save')){save();return}
+});
+m.addEventListener('input',e=>{const i=e.target.closest('[data-k]');if(!i)return;const k=i.dataset.k;draft[k]=i.type==='number'?(i.value===''?'':Number(i.value)):i.value;refresh()});
+fill();refresh();
+stat();
+return{open,close,isOpen:()=>m.classList.contains('show')};
+})();
+
+const UPL={'':'上游拒绝',any:'全部上游拒绝',cyber_policy:'网络安全策略',content_policy_violation:'内容策略',refusal:'模型拒答'};
+function setUp(v){
+  const dd=$('#up-dd');dd.classList.remove('open');dd.classList.toggle('act',!!v);
+  $('#up-label').textContent=v?UPL[v]:UPL[''];
+  dd.querySelectorAll('[data-up-opt]').forEach(o=>o.classList.toggle('on',o.dataset.upOpt===v));
+  let n=0;$$('[data-panel=records] tr[data-up]').forEach(r=>{const ok=!v||(v==='any'?!!r.dataset.up:r.dataset.up===v);r.style.display=ok?'':'none';if(ok)n++});
+  $('#rec-total').textContent=v?'共 '+n+' 条（示例）':'共 1,204 条';
+}
+const UPB={cyber_policy:['网络安全策略','badge err','已建立会话锁'],content_policy_violation:['内容策略','badge pri','已建立会话锁'],refusal:['模型拒答','badge','模型拒答不建立会话锁']};
+document.addEventListener('click',e=>{
+  const row=e.target.closest('tr[data-open=rec]');
+  if(row){const u=UPB[row.dataset.up||''];$('#rec-up').style.display=u?'':'none';if(u){$('#rec-up-name').textContent=u[0];$('#rec-up-name').className=u[1];$('#rec-up-code').textContent=row.dataset.up;$('#rec-up-lock').textContent=u[2]}}
+},true);
+document.addEventListener('click',e=>{
+  const dd=$('#up-dd');
+  if(e.target.closest('#up-dd>.inp')){dd.classList.toggle('open');return}
+  const o=e.target.closest('[data-up-opt]');if(o){setUp(o.dataset.upOpt);return}
+  if(!e.target.closest('#up-dd'))dd.classList.remove('open');
+  const c=e.target.closest('[data-cy]');if(c&&!e.target.closest('.tip')){go('records');setUp(c.dataset.cy)}
+});
+const h=location.hash.slice(1);go(tabs.some(t=>t.dataset.tab===h)?h:'overview');
+if(location.search==='?guard')GD.open();
+if(location.search==='?rule')document.getElementById('m-rule').classList.add('show');
+if(location.search==='?cy'){go('records');setUp('cyber_policy')}
+if(location.search==='?cand')document.getElementById('m-cand').classList.add('show');
+
+// 更多筛选：展开态、文案与条件数
+(()=>{const b=document.getElementById('more'),adv=document.getElementById('adv'),n=document.getElementById('more-n');
+const count=()=>{const c=[...adv.querySelectorAll('input')].filter(x=>x.value.trim()).length;n.textContent=c;n.classList.toggle('hide',!c)};
+b.addEventListener('click',()=>{const open=adv.classList.toggle('hide')===false;b.classList.toggle('act',open);b.setAttribute('aria-expanded',open);
+document.getElementById('more-t').textContent=open?'收起筛选':'更多筛选';document.getElementById('more-ic').classList.toggle('hide',open);document.getElementById('more-up').classList.toggle('hide',!open)});
+adv.addEventListener('input',count)})();
+</script></body></html>

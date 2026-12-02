@@ -21,6 +21,7 @@ pub struct PromptGuardQuery {
     pub category: Option<String>,
     pub policy_version: Option<String>,
     pub review_result: Option<String>,
+    pub upstream_policy: Option<String>,
     pub origin: Option<String>,
     pub min_score: Option<u32>,
     pub max_score: Option<u32>,
@@ -35,6 +36,14 @@ impl PromptGuardQuery {
             || u64::from(self.page - 1) * u64::from(self.page_size) > 100_000
         {
             return Err(AdminError::invalid("分页范围无效"));
+        }
+        if self.upstream_policy.as_deref().is_some_and(|code| {
+            !matches!(
+                code,
+                "any" | "cyber_policy" | "content_policy_violation" | "refusal"
+            )
+        }) {
+            return Err(AdminError::invalid("上游拒绝筛选条件无效"));
         }
         if self
             .min_score
@@ -72,8 +81,10 @@ pub struct PromptGuardRecord {
     pub request_id: String,
     pub started_at: DateTime<Utc>,
     pub client_key_id: String,
+    pub client_key_name: Option<String>,
     pub protocol: Option<String>,
-    pub model: String,
+    /// 请求可能在模型确定前失败；保持未知，不以当前配置补造历史。
+    pub model: Option<String>,
     pub outcome: String,
     pub assessment: Option<PromptGuardAssessment>,
 }
@@ -93,6 +104,8 @@ pub struct PromptGuardSummary {
     pub average_review_ms: Option<f64>,
     pub cancelled: u64,
     pub disabled: u64,
+    pub upstream_rejected: u64,
+    pub cyber_policy: u64,
 }
 
 #[derive(Debug, Serialize)]

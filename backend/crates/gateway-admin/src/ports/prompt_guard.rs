@@ -9,6 +9,11 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GuardRule {
     pub id: String,
+    // 旧规则 JSON 缺失展示字段时保持未填写；显式 null 仍是无效输入。
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub summary: String,
     pub pattern: String,
     pub category: String,
     pub weight: u32,
@@ -38,8 +43,8 @@ pub struct GuardIncident {
     pub model: String,
     pub fingerprint: String,
     pub lock_scopes: Vec<String>,
-    /// 仅允许经过隐私运行时处理的当前用户文本；缺失时只能归档，不能自动生成规则。
-    pub evidence: Option<String>,
+    /// 仅允许脱敏后的当前用户文本块；保留边界以按运行时语义验证学习规则。
+    pub evidence: Option<Vec<String>>,
     pub evidence_quality: String,
     pub code: String,
     pub learning_enabled: bool,
@@ -55,6 +60,9 @@ pub struct RuleCandidate {
     pub protocol: String,
     pub evidence_count: i64,
     pub evidence: Option<String>,
+    /// 内部学习材料；公开预览由这些块派生，旧版扁平证据不推测块边界。
+    #[serde(skip)]
+    pub evidence_blocks: Option<Vec<String>>,
     pub evidence_quality: String,
     pub rule: Option<GuardRule>,
     pub rationale: String,
@@ -116,6 +124,15 @@ pub struct CandidateAction {
     pub action: String,
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CandidateMetadataUpdate {
+    pub id: i64,
+    pub revision: i64,
+    pub name: String,
+    pub summary: String,
+}
+
 #[async_trait]
 pub trait PromptGuardStore: Send + Sync {
     async fn rules(&self) -> Result<RuleSnapshot, AdminError>;
@@ -141,6 +158,11 @@ pub trait PromptGuardStore: Send + Sync {
         &self,
         context: &MutationContext,
         action: CandidateAction,
+    ) -> Result<RuleCandidate, AdminError>;
+    async fn update_published_metadata(
+        &self,
+        context: &MutationContext,
+        update: CandidateMetadataUpdate,
     ) -> Result<RuleCandidate, AdminError>;
     async fn profiles(&self, query: GuardListQuery) -> Result<serde_json::Value, AdminError>;
     async fn locks(&self, query: GuardListQuery) -> Result<serde_json::Value, AdminError>;
@@ -172,6 +194,11 @@ pub trait PromptGuardControl: Send + Sync {
         &self,
         context: &MutationContext,
         action: CandidateAction,
+    ) -> Result<RuleCandidate, AdminError>;
+    async fn update_published_metadata(
+        &self,
+        context: &MutationContext,
+        update: CandidateMetadataUpdate,
     ) -> Result<RuleCandidate, AdminError>;
     async fn profiles(&self, query: GuardListQuery) -> Result<serde_json::Value, AdminError>;
     async fn locks(&self, query: GuardListQuery) -> Result<serde_json::Value, AdminError>;

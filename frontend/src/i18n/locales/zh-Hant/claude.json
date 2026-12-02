@@ -11,17 +11,22 @@
     "empty": "暫無記錄"
   },
   "guard": {
-    "averageReviewMs": "複審階段平均耗時（毫秒）",
     "queueHealth": "程序啟動以來的共用請求佇列：待寫入 {queuedItems}，捨棄 {droppedTotal}，寫入失敗 {writeFailureTotal}，已持久化 {persistedTotal}；這是整個閘道的統計",
     "policyVersion": "策略版本",
     "reviewResult": "複審結果",
     "minScore": "最低決策分",
     "maxScore": "最高決策分",
     "originFilter": "內容來源",
-    "title": "Prompt 審查",
+    "title": "內容審查",
     "description": "請求判定、覆蓋範圍與複審策略",
+    "lists": {
+      "records": "請求記錄",
+      "profiles": "Key 畫像",
+      "rules": "全部規則",
+      "candidates": "候選規則"
+    },
     "tabs": {
-      "overview": "審查設定",
+      "overview": "概覽",
       "records": "審查記錄",
       "policy": "規則管理",
       "profiles": "風險畫像",
@@ -34,9 +39,6 @@
     },
     "modeLabel": "執行模式",
     "save": "保存審查配置",
-    "catalog": "本地規則",
-    "ruleSearch": "搜尋規則 ID、分類或比對運算式",
-    "localPolicy": "本地決策閾值 {threshold}；普通命中按本地策略處置，嚴格規則可獨立終止。",
     "rule": "規則 ID",
     "category": "類別",
     "weight": "原始權重",
@@ -49,7 +51,7 @@
     "time": "時間範圍",
     "hours": "最近 {hours} 小時",
     "model": "模型",
-    "key": "Key ID",
+    "key": "Key",
     "actionLabel": "實際處置",
     "details": "詳情",
     "requestId": "請求 ID",
@@ -67,9 +69,7 @@
     "representation": "歸一化視圖",
     "notReviewed": "未複審",
     "inconclusive": "無有效結論",
-    "retention": "隨請求記錄保留 {days} 天",
     "would": "強制模式將：{action}",
-    "recordHelp": "按根請求終態統計，缺失摘要不代表審查通過，記錄沿用請求保留策略且寫入可能失敗",
     "missingHelp": "此請求沒有可用的審查摘要",
     "projection": "選取 {selected} 塊，省略 {blocks} 塊 / {chars} 字符",
     "redacted": "複審輸入已脫敏",
@@ -98,7 +98,9 @@
       "observed": "觀察模式請求",
       "unavailable": "審查故障",
       "coverageError": "覆蓋不足",
-      "missing": "缺失摘要"
+      "missing": "缺失摘要",
+      "upstreamRejected": "上游拒絕",
+      "cyberPolicy": "網絡安全策略"
     },
     "ruleCategory": {
       "malicious": "惡意行為",
@@ -151,20 +153,17 @@
       "local": "本機判定",
       "review": "模型複審",
       "locks": "工作階段鎖定",
-      "learning": "學習證據與規則發布",
-      "upstream": "上游拒絕與處理",
-      "coverage": "審查涵蓋範圍",
-      "retention": "記錄保留與隱私",
       "builtin": "內建",
       "custom": "自訂",
       "enabled": "已啟用",
       "disabled": "已停用",
       "ruleSource": "規則來源",
-      "ruleDetails": "規則詳情",
       "authorizationExclusions": "授權情境排除條件",
-      "sharedRules": "Codex 與 Claude 共用此規則集，規則發布與啟停會影響兩者。",
       "evidenceProvider": "證據來源",
       "moreFilters": "更多篩選",
+      "lessFilters": "收起篩選",
+      "scoreMin": "最低",
+      "scoreMax": "最高",
       "query": "查詢",
       "saveRules": "保存規則",
       "undoChanges": "撤銷全部修改"
@@ -199,7 +198,6 @@
         "violence": "暴力",
         "violence/graphic": "暴力（血腥）"
       },
-      "reviewHelp": "關閉后仍執行本地策略；开启前需配置有效的模型、地址和 Key。",
       "reviewScope": "模型複審範圍",
       "scope": {
         "local_candidates": "本地候选",
@@ -216,7 +214,7 @@
       "learningEnabled": "採集學習證據",
       "learningHelp": "仅儲存脱敏后的有限文本；生成草稿和發佈規則均需管理员操作。",
       "ruleEnabled": "啟用規則",
-      "evaluate": "评估当前規則",
+      "evaluate": "評估當前規則",
       "evaluateHelp": "使用已儲存規則进行本地评估，不請求上游、不调用複審模型、不儲存输入。未儲存的規則草稿不参与评估。",
       "evaluationText": "待评估文本",
       "origin": {
@@ -229,7 +227,7 @@
         "requests": "已審查請求",
         "blocked": "本地／複審阻断",
         "warned": "告警放行",
-        "upstream_rejections": "上游策略拒绝",
+        "upstream_rejections": "上游拒絕",
         "maximum_score": "最高本地分"
       },
       "profileHelp": "最近 30 天内、仍在保留期的根請求統計；历史和工具命中不作为使用者违规，不自动封禁整個 Key。",
@@ -251,6 +249,7 @@
       "evidenceOnly": "待分析證據",
       "reviewCandidate": "審核候选規則",
       "evidenceQuality": "證據完整性",
+      "legacyEvidence": "舊版證據未保留文字區塊邊界，無法自動產生草稿；仍可檢視證據並人工編輯規則。",
       "redactedEvidence": "查看脱敏證據",
       "strictRule": "严格規則",
       "pattern": "匹配表达式",
@@ -266,21 +265,298 @@
       "dismiss": "忽略候选",
       "disable": "停用規則",
       "reopen": "重新審核",
-      "upstreamRejected": "上游策略拒绝",
       "feedbackRecorded": "回饋已記錄",
       "feedbackFailed": "回饋持久化未確認",
       "lockUnknown": "鎖定狀態未確認，可在風險畫像頁核對",
       "lockApplied": "已鎖定工作階段／請求",
       "noLock": "未应用鎖定",
-      "help": {
-        "local": "本地策略与模型複審独立配置。仅观察模式記錄原本處置并放行；執行模式按本地告警或阻断策略处理。只有当前使用者文本进入决策分，系统指令、历史和工具输出保留审计分。",
-        "review": "模型複審可以覆盖本地候选或全部請求。複審通过可清除普通本地命中，不能清除严格規則终止。複審失敗时保留明确的故障狀態；选择失敗放行也不会撤销已有本地阻断。",
-        "upstream": "明确的 cyber_policy / content_policy_violation 是终态，不轮换账号重放。啟用鎖定时，以 Client Key 和协议隔离工作階段；无工作階段时使用請求指纹。超时、429、额度和认证问题继续使用供应商原有调度。",
-        "learning": "学习流程为：上游拒绝 → 脱敏證據 → 手工或模型生成草稿 → 人工審核 → 發佈 → 生效規則。證據不完整时不能自动生成。模型不能自行發佈，發佈和停用均检查版本。",
-        "coverage": "文本评估覆盖 Codex Responses HTTP／WebSocket、Claude Messages 和 count_tokens。图片、音频和加密内容只記錄为文本範圍，不表示已经完成内容识别；不提供透明 tunnel 或 NewAPI 联动。",
-        "retention": "請求評分和學習證據隨請求記錄保留期清理；已發佈規則在證據過期後繼續有效。頁面不將密鑰、輸入草稿或原始 Prompt 儲存至瀏覽器持久化儲存空間。"
+      "evaluateAction": "評估"
+    },
+    "keyId": "Key ID",
+    "ruleName": "規則",
+    "recordTime": "時間",
+    "upstream": {
+      "cyber_policy": "網絡安全策略",
+      "content_policy_violation": "內容策略",
+      "refusal": "模型拒答"
+    },
+    "outcome": {
+      "succeeded": "成功",
+      "failed": "失敗",
+      "cancelled": "已取消",
+      "incomplete": "未完成"
+    },
+    "records": {
+      "hits": "命中規則",
+      "localMiss": "本地未命中",
+      "localMissHelp": "上游策略拒絕了這次請求，本地規則沒有記錄到命中",
+      "noHit": "未命中",
+      "upstream": "上游拒絕",
+      "upstreamAny": "上游拒絕：不限",
+      "upstreamAll": "全部上游拒絕",
+      "allActions": "全部處置",
+      "refusalNoLock": "模型拒答不建立會話鎖",
+      "outcome": "請求結果",
+      "reviewMs": "審查耗時（ms）",
+      "requestIdHelp": "按請求 ID 精確查詢時不受時間范圍限制",
+      "help": "按請求終態統計，缺失摘要不代表審查通過。記錄隨請求保留期 {days} 天清理，寫入可能失敗"
+    },
+    "settings": {
+      "title": "管理防護",
+      "offHint": "不做本地判定和學習反饋，Claude 的隱私脫敏仍會執行",
+      "observeHint": "只記錄擬處置，請求一律放行",
+      "reviewOff": "已關閉，仍執行本地策略",
+      "lockOff": "已關閉，上游策略拒絕后不建立新的會話鎖",
+      "learning": "學習證據",
+      "learningOff": "已關閉，不采集上游拒絕的脫敏證據",
+      "advanced": "高級參數",
+      "moderationHelp": "Moderations 返回的分類分數達到閾值即判定攔截。類別由服務端固定，只能調整數值",
+      "resetDefaults": "恢復默認",
+      "points": "分",
+      "invalid": "有配置需要修正",
+      "unsaved": "有未保存修改",
+      "errors": {
+        "threshold": "決策閾值需要 1 到 1000",
+        "strictThreshold": "嚴格規則終止閾值需要 1 到 1000，且不低于決策閾值",
+        "maxConcurrent": "并發上限需要 1 到 64",
+        "timeout": "超時需要 1 到 60 秒",
+        "maxChars": "輸入上限需要 1 到 262144",
+        "confidence": "攔截置信度需要 0.01 到 100",
+        "moderation": "分類攔截閾值需要 0.01 到 100",
+        "reviewUrl": "開啟複審需要填寫複審地址",
+        "reviewModel": "開啟複審需要填寫複審模型",
+        "reviewKey": "開啟複審需要至少一個複審 Key",
+        "lockHours": "鎖定時長需要 1 到 720 小時"
       }
-    }
+    },
+    "overview": {
+      "enabled": "防護已開啟",
+      "disabled": "防護已關閉",
+      "on": "已開啟",
+      "off": "已關閉",
+      "thresholds": "閾值 {threshold} · 嚴格終止 {strict}",
+      "thresholdNoStrict": "閾值 {threshold} · 嚴格終止關閉",
+      "lockHours": "{hours} 小時",
+      "last24h": "最近 24 小時",
+      "metricsHelp": "按請求終態統計。缺失摘要不代表審查通過，寫入失敗是整個網關共享隊列自進程啟動以來的累計",
+      "averageReview": "複審均耗時",
+      "observedHits": "觀察命中",
+      "upstreamTotal": "上游拒絕合計",
+      "writeFailures": "寫入失敗",
+      "todo": "需要處理",
+      "todoHelp": "匯總學習審核、風險畫像和會話鎖里需要管理員處理的事項，處理完會自動消失",
+      "todoEmpty": "暫無需要處理的事項",
+      "pending": "{count} 條候選待審核",
+      "pendingHelp": "來自上游拒絕和本地命中的脫敏證據，發布后才會生效",
+      "review": "去審核",
+      "topKey": "{key} 近 30 天上游拒絕 {count} 次",
+      "topKeyHelp": "其中網絡安全策略 {cyber} 次，本地阻斷 {blocked} 次",
+      "viewRecords": "查看記錄",
+      "locks": "{count} 個會話鎖仍在生效",
+      "locksHelp": "最早 {expiresAt} 到期，可在風險畫像中查看和解除",
+      "view": "查看",
+      "recent": "最近記錄",
+      "allRecords": "全部記錄",
+      "todoUnknown": "部分來源加載失敗，待處理事項可能不完整",
+      "locksHelpNoTime": "可在風險畫像中查看和解除",
+      "config": "防護配置",
+      "cyberHelp": "上游以 cyber_policy 拒絕的請求，點卡片查看這些記錄",
+      "learningOn": "收集證據供人工審核"
+    },
+    "rules": {
+      "search": "搜索規則名稱、ID、類別或匹配表達式",
+      "shared": "Codex 與 Claude 共用",
+      "sharedHelp": "規則的啟用、停用和發布同時影響兩者，自定義規則請在學習審核創建草稿并發布",
+      "strict": "嚴格",
+      "summary": "作用說明",
+      "examples": "典型表達",
+      "examplesHelp": "示例由規則表達式驗證，不代表全部命中情形",
+      "consequence": "命中后果",
+      "strictConsequence": "嚴格分獨立累計，達到終止閾值 {threshold} 時直接終止，不再調用複審",
+      "signalConsequence": "只計入信號分，不推高決策分，不會單獨觸發告警或阻斷",
+      "observeConsequence": "只記錄命中，不推高決策分",
+      "decisionConsequence": "決策分達到閾值 {threshold} 時按本地策略處置（{action}）",
+      "currentAction": "當前處置",
+      "sharedNote": "Codex 與 Claude 共用此規則，啟停會影響兩者",
+      "advanced": "高級：匹配表達式",
+      "colSource": "來源",
+      "colWeight": "權重",
+      "colEnabled": "啟用",
+      "thresholds": "決策閾值 {threshold} · 嚴格終止 {strict}",
+      "thresholdNoStrict": "決策閾值 {threshold} · 嚴格終止關閉"
+    },
+    "profiles": {
+      "lastSeen": "最近出現",
+      "cyber": "網絡安全 {count}"
+    },
+    "learning": {
+      "name": "顯示名稱",
+      "nameHelp": "留空時顯示規則 ID，名稱不隨界面語言翻譯",
+      "summary": "作用說明",
+      "metadataInvalid": "名稱和說明不能包含換行或控制字符",
+      "nameTooLong": "顯示名稱最多 40 個字符",
+      "summaryTooLong": "作用說明最多 200 個字符",
+      "saveMetadata": "保存名稱和說明"
+    },
+    "help": {
+      "groups": {
+        "start": "上手",
+        "config": "配置",
+        "ops": "運營",
+        "reference": "參考"
+      },
+      "rollout": {
+        "title": "推薦上線流程",
+        "intro": "第一次啟用建議先觀察，確認誤報可接受再強制執行",
+        "observe": {
+          "title": "僅觀察",
+          "body": "執行模式選僅觀察，命中只記錄擬處置并放行"
+        },
+        "review": {
+          "title": "看記錄",
+          "body": "在審查記錄里核對命中規則和擬處置"
+        },
+        "tune": {
+          "title": "調規則",
+          "body": "停用誤報規則，必要時調整閾值"
+        },
+        "enforce": {
+          "title": "強制執行",
+          "body": "切到強制執行，再按需開啟複審和會話鎖"
+        },
+        "note": "僅觀察模式下 Claude 的隱私脫敏仍然強制執行，不會被繞過"
+      },
+      "flow": {
+        "title": "請求處理鏈路",
+        "intro": "覆蓋 Codex Responses 的 HTTP 和 WebSocket，以及 Claude Messages 和 count_tokens",
+        "body": {
+          "title": "取最終正文",
+          "body": "Codex 在隱私規則改寫之后審查，Claude 在生成最終原生正文之后審查"
+        },
+        "score": {
+          "title": "本地規則評分",
+          "body": "只有當前用戶文本進入決策，系統、歷史和工具內容只形成審計分"
+        },
+        "action": {
+          "title": "處置",
+          "body": "普通命中按告警或阻斷處置，嚴格規則達到閾值后直接終止，不再調用外部複審"
+        },
+        "review": {
+          "title": "模型複審（可選）",
+          "body": "按複審范圍發送候選內容，失敗時按「複審失敗時阻斷」處理"
+        },
+        "finish": {
+          "title": "放行或拒絕，寫入記錄",
+          "body": "拒絕時返回原生協議錯誤，不觸發上游推理、憑據刷新或換號"
+        }
+      },
+      "local": {
+        "title": "本地判定",
+        "mode": {
+          "title": "執行模式",
+          "body": "強制執行按命中處置請求。僅觀察記錄擬處置但一律放行，不會建立新的會話鎖"
+        },
+        "threshold": {
+          "title": "命中處置與決策閾值",
+          "body": "默認閾值 50，處置可選告警并放行或阻斷。純信號和僅觀察類的規則不推高決策分"
+        },
+        "strict": {
+          "title": "嚴格規則終止",
+          "body": "默認開啟，嚴格分獨立累計，默認閾值 90 且不低于普通閾值。達到后直接終止，不調用複審"
+        }
+      },
+      "review": {
+        "title": "模型複審",
+        "intro": "默認關閉，關閉后仍然執行本地策略",
+        "scope": {
+          "title": "複審范圍",
+          "body": "本地候選只複審本地命中的請求，全部請求則每個請求都複審。會話鎖和嚴格終止優先于複審"
+        },
+        "format": {
+          "title": "接口格式",
+          "body": "Chat Completions 攜帶來源標記，Moderations 只評估當前用戶文本。地址須是 HTTPS 或本機 HTTP，不跟隨重定向"
+        },
+        "fail": {
+          "title": "複審失敗時阻斷",
+          "body": "開啟時複審故障會拒絕請求。關閉時放行，但不會清除已有的本地阻斷"
+        },
+        "privacy": {
+          "title": "隱私提示",
+          "body": "Codex 的候選內容會原樣發送到你配置的複審節點，Claude 的內容先經脫敏再發送。節點須獨立于托管的 OAuth 賬號池"
+        }
+      },
+      "upstream": {
+        "title": "上游拒絕與會話鎖",
+        "terminal": {
+          "title": "明確的策略拒絕是終態",
+          "body": "上游返回 cyber_policy 或 content_policy_violation 時不換號重放，也不算賬號故障。超時、429、額度和認證問題仍按供應商原有調度處理"
+        },
+        "cyber": {
+          "title": "網絡安全策略",
+          "body": "上游返回 cyber_policy 時不換號重放，也不算賬號故障。開啟會話鎖時鎖定該會話，概覽和審查記錄可單獨查看這類拒絕"
+        },
+        "lock": {
+          "title": "會話鎖",
+          "body": "按 Client Key、協議和會話隔離，并鎖定當前文本指紋。沒有會話身份時只限制同一請求重放，不會擴大為整個 Key。可在風險畫像頁人工解除"
+        },
+        "refusal": {
+          "title": "模型拒答",
+          "body": "模型自身的拒絕照常交付給客戶端，只作為學習反饋來源記錄，不建立會話鎖"
+        }
+      },
+      "learning": {
+        "title": "學習審核與規則發布",
+        "intro": "候選的生成與發布分離，模型不能直接發布規則",
+        "evidence": {
+          "title": "上游拒絕",
+          "body": "記錄脫敏證據"
+        },
+        "draft": {
+          "title": "生成草稿",
+          "body": "手工編寫或由模型生成"
+        },
+        "audit": {
+          "title": "人工審核",
+          "body": "可編輯草稿，填寫顯示名稱和作用說明"
+        },
+        "publish": {
+          "title": "發布",
+          "body": "Codex 與 Claude 共用"
+        },
+        "note": "只有完整的脫敏證據可以調用學習模型。已發布規則修改匹配內容要先停用，名稱和說明可以直接修改。最多同時啟用 256 條自定義規則，已發布規則不會隨證據過期而撤銷"
+      },
+      "reading": {
+        "title": "怎么讀記錄和畫像",
+        "records": {
+          "title": "審查記錄",
+          "body": "每個請求一行，只保存判定摘要，不保存原文。同一個請求以最終正文和策略指紋復用結論，內容被改寫后會重新判定"
+        },
+        "profiles": {
+          "title": "風險畫像",
+          "body": "按 Key 和協議統計最近 30 天的請求事實，不建立第二套評分，也不會因此自動封禁整個 Key。歷史和工具內容的命中不作為用戶違規"
+        }
+      },
+      "coverage": {
+        "title": "覆蓋范圍與隱私",
+        "text": "文本審查覆蓋范圍為純文本。圖片、二進制和簽名歷史會明示為文本范圍，不表示已完成內容識別，意外遺漏的可執行文本會記為覆蓋不足。記錄和學習證據隨請求記錄保留期清理，人工發布的規則不受影響。頁面不會把密鑰、輸入草稿或原始 Prompt 寫入瀏覽器本地存儲"
+      },
+      "faq": {
+        "title": "常見問題",
+        "missing": {
+          "title": "記錄顯示缺失摘要，是放行了嗎",
+          "body": "不能這樣推斷。摘要是盡力寫入的，關閉審查或寫入失敗都會缺失，缺失摘要不代表審查通過"
+        },
+        "queue": {
+          "title": "寫入失敗的數字是這個模塊的嗎",
+          "body": "不是。它是整個網關共享請求隊列自進程啟動以來的統計，僅在出現丟棄或寫入失敗時才會提示"
+        },
+        "redaction": {
+          "title": "關閉 內容審查后 Claude 還會脫敏嗎",
+          "body": "會。關閉審查只停止本地判定和反饋，Claude 的強制脫敏獨立執行"
+        }
+      }
+    },
+    "platform": "平台"
   },
   "claude": {
     "clientProfile": {
@@ -299,7 +575,7 @@
     "stages": {
       "privacy_ready": "隱私執行階段就緒",
       "selection": "帳號選擇與等待",
-      "prompt_guard": "Prompt 審查",
+      "prompt_guard": "內容審查",
       "redaction": "請求脫敏",
       "credential": "憑據讀取",
       "upstream": "上游回應標頭",

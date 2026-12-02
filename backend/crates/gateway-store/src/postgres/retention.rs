@@ -139,7 +139,7 @@ impl RetentionStore for PgRetentionRepository {
             // 派生证据沿用请求保留期；超出日期范围时保留数据，清理不撤销已审核规则。
             for statement in [
                 "delete from prompt_guard_incidents where request_id in (select request_id from prompt_guard_incidents where observed_at < $1 order by observed_at limit $2 for update skip locked)",
-                "update prompt_guard_candidates set evidence=null, evidence_quality='expired', revision=revision+1 where id in (select id from prompt_guard_candidates where evidence is not null and last_seen_at < $1 order by last_seen_at limit $2 for update skip locked)",
+                "update prompt_guard_candidates set evidence=null, evidence_blocks=null, evidence_quality='expired', revision=revision+1 where id in (select id from prompt_guard_candidates where (evidence is not null or evidence_blocks is not null) and last_seen_at < $1 order by last_seen_at limit $2 for update skip locked)",
                 "delete from prompt_guard_locks where id in (select id from prompt_guard_locks where expires_at < $1 order by expires_at limit $2 for update skip locked)",
             ] {
                 sqlx::query(statement)

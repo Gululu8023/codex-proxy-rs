@@ -1071,7 +1071,7 @@ impl CodexProvider {
                 .with_routing_affinity(guardian_parent.map(|(_, affinity)| affinity))
                 .with_connection_budget(context.connection_budget().clone())
                 .with_privacy(context.privacy(), context.cancellation().clone())
-                .with_prompt_guard(context.clone()),
+                .with_prompt_guard(context.clone(), generate),
             response_origin: self.responses_url.clone(),
             request: upstream_request,
             upstream_model,

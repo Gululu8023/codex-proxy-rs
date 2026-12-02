@@ -689,7 +689,10 @@ impl OpenAiUpstreamProtocol {
 pub struct CodexBackendClient {
     pub(crate) peer_route: Option<reqwest::header::HeaderValue>,
     pub(super) routing_affinity: Option<super::routing_affinity::ChatGptRoutingAffinity>,
-    pub(super) prompt_guard: Option<gateway_core::engine::AttemptContext>,
+    pub(super) prompt_guard: Option<(
+        gateway_core::engine::AttemptContext,
+        gateway_core::operation::GenerateRequest,
+    )>,
     pub(super) privacy: Option<(
         Arc<dyn gateway_core::settings::privacy::CompiledPrivacyPolicy>,
         gateway_core::lifecycle::CancellationToken,
@@ -772,8 +775,9 @@ impl CodexBackendClient {
     pub(crate) fn with_prompt_guard(
         mut self,
         context: gateway_core::engine::AttemptContext,
+        request: gateway_core::operation::GenerateRequest,
     ) -> Self {
-        self.prompt_guard = Some(context);
+        self.prompt_guard = Some((context, request));
         self
     }
 
@@ -782,15 +786,14 @@ impl CodexBackendClient {
         &self,
         body: &serde_json::Value,
     ) -> Result<(), CodexClientError> {
-        if let Some(context) = &self.prompt_guard {
-            let payload = gateway_core::operation::ProtocolPayload::json_object(
-                "openai",
-                body.as_object().expect("Responses object").clone(),
-            )
-            .expect("validated Responses payload");
-            let operation = gateway_core::operation::Operation::Generate(
-                gateway_core::operation::GenerateRequest::from_protocol_payload(payload),
-            );
+        if let Some((context, request)) = &self.prompt_guard {
+            // 只替换最终正文，保留入口确认的会话身份；该身份不进入上游 wire body。
+            let operation = gateway_core::operation::Operation::Generate(request.clone())
+                .replace_wire_payload(
+                    "openai",
+                    serde_json::to_vec(body).expect("Responses JSON").into(),
+                )
+                .expect("validated Responses payload");
             context
                 .check_prompt_guard(&operation)
                 .await

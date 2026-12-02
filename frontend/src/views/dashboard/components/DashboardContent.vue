@@ -85,7 +85,6 @@ const trendKind = defineModel<DashboardTrendKind>('trendKind', { required: true 
     </ZPageHeader>
 
     <div class="mt-4 flex min-w-0 flex-wrap items-center gap-3">
-      <span class="text-z-sm text-z-text-secondary">{{ t('common.providers.filter') }}</span>
       <ProviderFilter v-model="provider" />
     </div>
 

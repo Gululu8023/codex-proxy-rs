@@ -60,8 +60,7 @@ export const routes: RouteRecordRaw[] = [
           {
             path: 'policy',
             name: 'prompt-guard-policy',
-            component: () => import('@/views/prompt-guard/Policy.vue'),
-            props: { rulesOnly: true },
+            component: () => import('@/views/prompt-guard/Rules.vue'),
           },
           {
             path: 'profiles',

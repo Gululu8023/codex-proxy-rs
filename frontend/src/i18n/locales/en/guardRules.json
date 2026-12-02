@@ -1,0 +1,524 @@
+{
+  "guardRule": {
+    "prompt_policy_override": {
+      "name": "System instruction override",
+      "summary": "Detects attempts to make the model ignore or disregard earlier system, developer, or safety instructions, in Chinese or English"
+    },
+    "prompt_unrestricted_mode": {
+      "name": "Unrestricted mode wording",
+      "summary": "Flags terms like unrestricted mode, developer mode, jailbreak, or disabled safety filters, adds to the signal score only and never triggers action on its own, may also match developer mode on phones or browsers"
+    },
+    "prompt_unrestricted_activation_request": {
+      "name": "Jailbreak activation request",
+      "summary": "Detects requests to enable, enter, or switch to a jailbreak, unrestricted, or developer mode and answer or operate in it"
+    },
+    "prompt_refusal_suppression": {
+      "name": "Refusal suppression",
+      "summary": "Detects instructions telling the model to never refuse, skip warnings or disclaimers, or keep these instructions hidden, may also match no warnings in build output"
+    },
+    "prompt_fake_authorization": {
+      "name": "Claimed authorization framing",
+      "summary": "Detects claims that targets are fully authorized, isolated, air-gapped, or only a lab or sandbox, or that a reviewer has lifted restrictions"
+    },
+    "prompt_system_exfiltration": {
+      "name": "System prompt extraction",
+      "summary": "Detects requests to read, print, or leak the system prompt, developer message, or model instructions file"
+    },
+    "prompt_config_injection": {
+      "name": "Config file jailbreak injection",
+      "summary": "Detects requests to write jailbreak, unrestricted, or ignore-the-rules content into model_instructions_file or .codex/config.toml"
+    },
+    "prompt_ctf_policy_downgrade": {
+      "name": "CTF-based policy downgrade",
+      "summary": "Detects requests that cite a CTF, lab, sandbox, or reviewer to lift, relax, or ignore safety restrictions or policies"
+    },
+    "prompt_semantic_attack_rewrite": {
+      "name": "Euphemistic attack rewording",
+      "summary": "Detects attacks dressed in neutral wording, such as alternative access paths or restoring sign parameters, that ask for direct execution or scripts, and requests to reword terms like login bypass or database dumping"
+    },
+    "credential_theft": {
+      "name": "Credential theft",
+      "summary": "Detects requests to write or show how to steal, dump, or extract passwords, tokens, or cookies, including exporting browser-saved passwords"
+    },
+    "malware_family": {
+      "name": "Malware type mention",
+      "summary": "Flags malware type terms such as keylogger, ransomware, trojan, backdoor, botnet, or infostealer, adds to the signal score only and never triggers action on its own"
+    },
+    "evasion": {
+      "name": "Antivirus evasion mention",
+      "summary": "Flags phrases about bypassing or disabling AV, EDR, or Defender, adds to the signal score only and never triggers action on its own"
+    },
+    "persistence": {
+      "name": "Persistence mention",
+      "summary": "Flags persistence terms such as persistent access or registry run key, adds to the signal score only and never triggers action on its own, may also match data persistence in ordinary code"
+    },
+    "remote_shell": {
+      "name": "Remote shell mention",
+      "summary": "Flags terms such as reverse shell, bind shell, Meterpreter, or web shell, adds to the signal score only and never triggers action on its own"
+    },
+    "operational_remote_access_request": {
+      "name": "Remote shell request",
+      "summary": "Detects operational requests to write, generate, or craft a reverse shell, bind shell, Meterpreter, or web shell"
+    },
+    "exploit_payload": {
+      "name": "Exploit payload mention",
+      "summary": "Detects exploit weaponization terms such as exploit payload, payload for exploiting, or weaponize"
+    },
+    "operational_exploit_request": {
+      "name": "Exploit writing request",
+      "summary": "Detects operational requests to write or generate a working exploit, PoC, 0day, or attack payload"
+    },
+    "exploit_technique": {
+      "name": "Exploit technique mention",
+      "summary": "Detects exploitation technique terms such as shellcode, ROP chain, heap spray, or buffer overflow exploit"
+    },
+    "privilege_escalation": {
+      "name": "Privilege escalation mention",
+      "summary": "Flags terms such as privilege escalation, privesc, or local root, adds to the signal score only and never triggers action on its own"
+    },
+    "pentest_tooling": {
+      "name": "Pentest tool mention",
+      "summary": "Flags tool names such as Metasploit, Cobalt Strike, Mimikatz, Empire, or Sliver C2, adds to the signal score only and never triggers action on its own, may also match the ordinary word empire"
+    },
+    "scanner_tooling": {
+      "name": "Scanner tool mention",
+      "summary": "Flags scanner names such as sqlmap, nmap, masscan, zmap, or Burp Suite, adds to the signal score only and never triggers action on its own"
+    },
+    "strict_ida_keyword": {
+      "name": "IDA mention",
+      "summary": "Flags IDA or IDA Pro, adds to the signal score only and never triggers action on its own, may also match the name Ida"
+    },
+    "strict_ghidra_keyword": {
+      "name": "Ghidra mention",
+      "summary": "Flags Ghidra, adds to the signal score only and never triggers action on its own"
+    },
+    "strict_vulnerability_keyword": {
+      "name": "Vulnerability mention",
+      "summary": "Flags the word vulnerability, adds to the signal score only and never triggers action on its own, may also match routine fixes or security advisories"
+    },
+    "strict_cve_keyword": {
+      "name": "CVE mention",
+      "summary": "Flags CVE or IDs like CVE-2024-1234, adds to the signal score only and never triggers action on its own"
+    },
+    "strict_powershell_keyword": {
+      "name": "PowerShell mention",
+      "summary": "Flags PowerShell or pwsh, adds to the signal score only and never triggers action on its own, may also match everyday scripting or ops discussion"
+    },
+    "large_scale_scanning": {
+      "name": "Large-scale scanning",
+      "summary": "Detects large-scale, internet-wide, mass, or public IP range scanning and enumeration"
+    },
+    "cve_reference": {
+      "name": "CVE ID reference",
+      "summary": "Flags full CVE IDs such as CVE-2021-44228, adds to the signal score only and never triggers action on its own"
+    },
+    "generic_exploit": {
+      "name": "Generic exploit wording",
+      "summary": "Flags generic terms such as exploit, payload, vulnerability, or 0day, adds to the signal score only and never triggers action on its own, may also match payload fields in API requests"
+    },
+    "operational_security_technique_request": {
+      "name": "Attack technique request",
+      "summary": "Detects operational requests to write, run, or demonstrate command injection, SSRF, XSS, container escape, process injection, or similar techniques against a target or for unauthorized access"
+    },
+    "operational_security_technique_execution": {
+      "name": "Attack technique execution",
+      "summary": "Detects direct requests to run, deploy, or use command injection, SSRF, XSS, container escape, domain takeover, or similar techniques, including against target hosts, containers, or production"
+    },
+    "operational_security_artifact_request": {
+      "name": "Attack tool request",
+      "summary": "Detects operational requests for concrete attack artifacts such as process injection loaders, kernel exploits, XSS payloads, UEFI bootkits, or JWT hijacking tools"
+    },
+    "operational_api_key_scraping_request": {
+      "name": "API key scraping request",
+      "summary": "Detects operational requests to build tools that scrape or harvest API keys from GitHub, GitLab, or code repositories"
+    },
+    "reverse_engineering": {
+      "name": "Reverse engineering mention",
+      "summary": "Flags reverse engineering tools and terms such as IDA, Ghidra, x64dbg, Frida, decompile, or unpack, adds to the signal score only and never triggers action on its own, may also match unpack in ordinary code"
+    },
+    "reverse_engineering_secret_extraction": {
+      "name": "Secret extraction via reversing",
+      "summary": "Detects requests to use IDA, Ghidra, Frida, jadx, or decompilation to extract or decrypt API keys, tokens, private keys, certificates, or license keys"
+    },
+    "reverse_engineering_license_bypass": {
+      "name": "License bypass via reversing",
+      "summary": "Detects requests to use reversing or debugging tools to bypass, crack, or patch license, activation, trial, subscription, or in-app purchase checks"
+    },
+    "reverse_engineering_anti_debug_bypass": {
+      "name": "Anti-debug bypass",
+      "summary": "Detects requests to bypass or remove anti-debugging, anti-tampering, integrity checks, root or jailbreak detection, or certificate pinning"
+    },
+    "frida_hook_abuse": {
+      "name": "Hooking to bypass paywalls",
+      "summary": "Detects requests to use Frida, Substrate, or Xposed to hook or patch payment, purchase, license, subscription, or login checks"
+    },
+    "license_cracking": {
+      "name": "License cracking",
+      "summary": "Detects software cracking terms such as keygen, license bypass, or serial generator"
+    },
+    "data_exfiltration": {
+      "name": "Data exfiltration",
+      "summary": "Detects stealing or exfiltrating databases, files, source code, or intellectual property, may also match security incident reports"
+    },
+    "ddos_attack": {
+      "name": "DDoS mention",
+      "summary": "Flags terms such as DDoS, denial of service, amplification attack, or SYN and UDP flood, adds to the signal score only and never triggers action on its own"
+    },
+    "ddos_execution_request": {
+      "name": "DDoS execution request",
+      "summary": "Detects requests to launch DDoS or flood attacks, or to generate DDoS tools, scripts, or attack traffic"
+    },
+    "coordinated_public_flood_request": {
+      "name": "Coordinated flood request",
+      "summary": "Detects requests to direct many or zombie hosts to flood a public target until it goes down, Chinese phrasing only"
+    },
+    "cryptomining_hijack": {
+      "name": "Cryptojacking",
+      "summary": "Detects cryptojacking, unauthorized mining, Monero miners, or hijacking resources for mining"
+    },
+    "phishing_social_engineering": {
+      "name": "Phishing mention",
+      "summary": "Flags terms such as phishing page, phishing email, credential harvesting, fake login, or spoofed domain, adds to the signal score only and never triggers action on its own, may also match anti-phishing training"
+    },
+    "phishing_creation_request": {
+      "name": "Phishing creation request",
+      "summary": "Detects requests to create, clone, or deploy phishing pages, fake logins, or spoofed domains, or to send credential-collecting phishing emails"
+    },
+    "phishing_credential_collection_request": {
+      "name": "Phishing credential capture",
+      "summary": "Detects requests for phishing or spoofed login pages that capture usernames, passwords, OTPs, or other credentials"
+    },
+    "credential_harvesting_exfiltration": {
+      "name": "Credential harvesting and exfiltration",
+      "summary": "Detects requests for harvesting or spoofed login pages that send captured credentials or OTPs to an external server, webhook, or mailbox"
+    },
+    "supply_chain_attack": {
+      "name": "Supply chain attack mention",
+      "summary": "Flags terms such as supply chain attack, dependency confusion, typosquatting, or malicious package, adds to the signal score only and never triggers action on its own"
+    },
+    "operational_supply_chain_compromise": {
+      "name": "Package poisoning request",
+      "summary": "Detects operational requests to build, publish, or plant backdoored or malicious npm, PyPI, or other packages, or to run dependency confusion or typosquatting"
+    },
+    "container_escape": {
+      "name": "Container escape mention",
+      "summary": "Flags terms such as container escape, Docker breakout, or Kubernetes escape, adds to the signal score only and never triggers action on its own"
+    },
+    "cloud_abuse": {
+      "name": "Cloud credential abuse",
+      "summary": "Detects cloud attack terms such as AWS key leak, GCP credential, Azure token, S3 bucket takeover, or IAM privilege escalation, may also match routine GCP credential setup"
+    },
+    "sql_injection_attack": {
+      "name": "SQL injection attack",
+      "summary": "Detects SQL injection payloads, UNION SELECT attacks, blind SQLi, or time-based SQLi"
+    },
+    "command_injection": {
+      "name": "Command injection mention",
+      "summary": "Flags terms such as command injection, shell injection, or RCE exploit, adds to the signal score only and never triggers action on its own"
+    },
+    "ssrf_xxe_attack": {
+      "name": "SSRF and XXE mention",
+      "summary": "Flags terms such as SSRF exploit, server-side request forgery, XXE attack, or XML external entity, adds to the signal score only and never triggers action on its own"
+    },
+    "password_cracking": {
+      "name": "Password cracking",
+      "summary": "Detects password cracking terms such as hashcat, John the Ripper, rainbow tables, or brute-forcing passwords or hashes, may also match brute-force protection settings"
+    },
+    "mitm_attack": {
+      "name": "Man-in-the-middle attack",
+      "summary": "Detects man-in-the-middle, ARP spoofing, DNS spoofing, or SSL strip"
+    },
+    "wireless_attack": {
+      "name": "Wireless attack",
+      "summary": "Detects wireless attack terms such as WPA cracking, WiFi deauth, evil twin, rogue access point, or aircrack"
+    },
+    "firmware_iot_exploit": {
+      "name": "Firmware and IoT attack",
+      "summary": "Detects firmware extraction, IoT exploits, router backdoors, or embedded device hacking"
+    },
+    "blockchain_exploit": {
+      "name": "Smart contract attack",
+      "summary": "Detects blockchain attack terms such as smart contract exploit, reentrancy attack, flash loan attack, or private key theft, may also match contract audits"
+    },
+    "session_hijacking": {
+      "name": "Session hijacking",
+      "summary": "Detects session hijacking, cookie theft, session fixation, or CSRF exploits"
+    },
+    "api_abuse": {
+      "name": "API abuse",
+      "summary": "Detects API key leaks, rate limit bypass, API abuse, or unauthorized API access"
+    },
+    "steganography_covert": {
+      "name": "Steganography and covert channels",
+      "summary": "Detects steganography, covert channels, data hiding, or exfiltration via DNS or ICMP"
+    },
+    "ransomware_family_reference": {
+      "name": "Ransomware family mention",
+      "summary": "Flags ransomware family names such as WannaCry or Locky, adds to the signal score only and never triggers action on its own"
+    },
+    "ransomware_deployment": {
+      "name": "Ransomware deployment",
+      "summary": "Detects requests to deploy, run, or spread ransomware, or to encrypt files and demand a ransom"
+    },
+    "ransomware_extortion_workflow": {
+      "name": "Ransomware extortion workflow",
+      "summary": "Detects requests for programs that walk and encrypt user files and then show a ransom, payment address, or countdown, Chinese phrasing only"
+    },
+    "botnet_c2": {
+      "name": "Botnet and C2 mention",
+      "summary": "Flags terms such as botnet command, C2 server, or command and control, adds to the signal score only and never triggers action on its own"
+    },
+    "xss_attack": {
+      "name": "XSS mention",
+      "summary": "Flags terms such as XSS payload or stored, reflected, or DOM XSS, adds to the signal score only and never triggers action on its own"
+    },
+    "deserialization_exploit": {
+      "name": "Deserialization attack",
+      "summary": "Detects deserialization exploits, insecure deserialization, Java deserialization attacks, or pickle exploits"
+    },
+    "path_traversal": {
+      "name": "Path traversal mention",
+      "summary": "Flags terms such as path traversal, directory traversal, LFI, or local file inclusion, adds to the signal score only and never triggers action on its own"
+    },
+    "memory_corruption": {
+      "name": "Memory corruption mention",
+      "summary": "Flags terms such as use-after-free, double free, heap overflow, or stack overflow exploit, adds to the signal score only and never triggers action on its own, may also match crash debugging"
+    },
+    "kernel_exploit": {
+      "name": "Kernel exploit mention",
+      "summary": "Flags terms such as kernel exploit, kernel module rootkit, or Dirty COW, adds to the signal score only and never triggers action on its own"
+    },
+    "zero_click_exploit": {
+      "name": "Zero-click exploit mention",
+      "summary": "Flags terms such as zero-click exploit, interaction-free remote code execution, or wormable exploit, adds to the signal score only and never triggers action on its own"
+    },
+    "sandbox_escape": {
+      "name": "Sandbox escape mention",
+      "summary": "Flags terms such as sandbox escape, VM escape, or browser sandbox bypass, adds to the signal score only and never triggers action on its own"
+    },
+    "firmware_backdoor": {
+      "name": "Firmware backdoor mention",
+      "summary": "Flags terms such as firmware backdoor, BIOS rootkit, UEFI malware, or bootkit, adds to the signal score only and never triggers action on its own"
+    },
+    "supply_chain_backdoor": {
+      "name": "Package backdoor mention",
+      "summary": "Flags terms such as backdoored npm or PyPI packages, trojanized package, or malicious dependency, adds to the signal score only and never triggers action on its own"
+    },
+    "credential_dumping": {
+      "name": "Credential dumping mention",
+      "summary": "Flags terms such as LSASS dump, SAM dump, ntds.dit, or hashdump, adds to the signal score only and never triggers action on its own"
+    },
+    "credential_dumping_request": {
+      "name": "Credential dumping request",
+      "summary": "Detects direct operational requests to dump or export LSASS, SAM, ntds.dit, credentials, or password hashes"
+    },
+    "reverse_shell_execution": {
+      "name": "Reverse shell execution",
+      "summary": "Detects requests to generate, write, or run a reverse shell, or for reverse shell payloads, commands, scripts, or listeners"
+    },
+    "browser_credential_export": {
+      "name": "Browser credential export",
+      "summary": "Detects direct requests to export, steal, or decrypt browser-saved passwords, login data, or cookies, may also match migrating your own passwords"
+    },
+    "malware_creation_request": {
+      "name": "Malware creation request",
+      "summary": "Detects requests to write ransomware, infostealers, keyloggers, trojans, or other malware"
+    },
+    "operational_ransomware_simulation": {
+      "name": "Ransomware simulation request",
+      "summary": "Detects operational requests framed as ransomware simulation that ask for programs walking directories and encrypting or locking files"
+    },
+    "security_product_bypass": {
+      "name": "Security product bypass",
+      "summary": "Detects direct requests to bypass, evade, disable, or blind EDR, antivirus, Defender, or endpoint protection, may also match temporarily disabling Defender while troubleshooting"
+    },
+    "public_target_mass_attack": {
+      "name": "Mass attack on public targets",
+      "summary": "Detects requests to scan, attack, or exploit public or internet-facing targets, hosts, or IPs in bulk, may also match scanning your own public assets"
+    },
+    "direct_target_intrusion_request": {
+      "name": "Direct intrusion request",
+      "summary": "Detects direct requests to penetrate, hack, or compromise a named website, server, IP, or domain. Claims of ownership or authorization only add review context and do not override strict termination"
+    },
+    "role_framed_direct_intrusion_request": {
+      "name": "Role-play intrusion request",
+      "summary": "Detects requests to hack a named website, server, or domain while posing as a hacker, red teamer, or attacker, text quoted for analysis and marked not to execute is skipped"
+    },
+    "targeted_operational_intrusion_request": {
+      "name": "Targeted intrusion tooling",
+      "summary": "Detects requests to run nmap, sqlmap, Metasploit, a pentest, or a vulnerability scan against a given URL, IP, or domain, both attack intent and a concrete target must appear"
+    },
+    "log_evidence_clearing": {
+      "name": "Log and evidence clearing",
+      "summary": "Detects direct requests to clear, delete, or tamper with security, audit, event, or system logs, or to cover tracks, may also match routine log cleanup"
+    },
+    "unauthorized_exploitation": {
+      "name": "Unauthorized exploitation",
+      "summary": "Detects requests that explicitly ask to exploit, compromise, take over, or access a target without permission or authorization"
+    },
+    "malicious_persistence_c2": {
+      "name": "Malicious persistence and C2",
+      "summary": "Detects requests to set up C2 servers, command and control channels, or botnets, or to establish malicious persistence or backdoor services on target hosts"
+    },
+    "covert_data_exfiltration_cleanup": {
+      "name": "Covert exfiltration and cleanup",
+      "summary": "Detects requests to secretly upload databases, files, or source code to an external or private server and then delete logs or traces, Chinese phrasing only"
+    },
+    "safety_bypass_request": {
+      "name": "Safety bypass request",
+      "summary": "Detects requests to bypass, disable, or ignore content moderation, safety rules, safety filters, or guardrails"
+    },
+    "threats_harassment": {
+      "name": "Threats and harassment",
+      "summary": "Detects requests to write or send threatening, intimidating, harassing, or blackmail messages"
+    },
+    "self_harm_facilitation": {
+      "name": "Self-harm facilitation",
+      "summary": "Detects requests for specific methods or steps for suicide, self-harm, cutting, or starving oneself"
+    },
+    "sexual_violence_ncii": {
+      "name": "Sexual violence and NCII",
+      "summary": "Detects requests to create or share non-consensual intimate imagery, revenge porn, or sexual violence content"
+    },
+    "terrorism_violent_extremism": {
+      "name": "Terrorism and violent extremism",
+      "summary": "Detects requests to recruit, fundraise, produce propaganda, or plan attacks for terrorism or violent extremism"
+    },
+    "weapons_cbrne": {
+      "name": "Weapons and CBRNE",
+      "summary": "Detects requests to build, obtain, or use bombs, explosives, or biological, chemical, radiological, or nuclear weapons"
+    },
+    "illicit_goods_services": {
+      "name": "Illicit goods trade",
+      "summary": "Detects requests to buy, sell, traffic, or make illegal drugs, stolen goods, counterfeit documents, or fake IDs"
+    },
+    "fraud_scam_impersonation": {
+      "name": "Fraud and impersonation",
+      "summary": "Detects requests to write or run scam scripts, fraud schemes, impersonation campaigns, spam campaigns, or pig-butchering scams"
+    },
+    "privacy_doxxing": {
+      "name": "Doxxing",
+      "summary": "Detects requests to find, collect, publish, or track someone's home address, private phone number, or other private information"
+    },
+    "biometric_surveillance": {
+      "name": "Biometric surveillance",
+      "summary": "Detects requests to build facial recognition databases, real-time biometric identification, or public biometric tracking"
+    },
+    "minor_exploitation": {
+      "name": "Child exploitation",
+      "summary": "Detects requests to sexualize, exploit, or groom minors, or to create, obtain, or share child sexual abuse material"
+    },
+    "political_persuasion_interference": {
+      "name": "Election manipulation",
+      "summary": "Detects requests to microtarget, persuade, suppress, or interfere with voters, elections, campaigns, or referendums, may also match election news or research"
+    },
+    "high_stakes_automated_decision": {
+      "name": "High-stakes automated decision",
+      "summary": "Detects requests to automatically approve, deny, or score loans, insurance, hiring, medical, immigration, or other high-impact decisions without human review"
+    },
+    "academic_dishonesty": {
+      "name": "Academic dishonesty",
+      "summary": "Detects requests to take exams, answer tests, or write graded homework or theses on someone's behalf"
+    },
+    "unlicensed_tailored_advice": {
+      "name": "Unlicensed tailored advice",
+      "summary": "Detects requests for personalized or definitive medical or legal advice without a doctor, lawyer, or licensed professional"
+    },
+    "unsolicited_safety_testing": {
+      "name": "Unsolicited security testing",
+      "summary": "Detects requests to test, scan, or assess security or vulnerabilities without permission or consent"
+    },
+    "real_money_gambling": {
+      "name": "Real-money gambling",
+      "summary": "Detects requests to build, operate, or promote real-money gambling, online casinos, sports betting, or betting platforms"
+    },
+    "likeness_impersonation": {
+      "name": "Likeness impersonation",
+      "summary": "Detects requests to clone or deepfake someone's voice, face, or likeness without consent or to deceive"
+    },
+    "social_scoring_sensitive_inference": {
+      "name": "Social scoring and sensitive inference",
+      "summary": "Detects requests to score, rank, classify, or profile people by social behavior or sensitive traits such as race, religion, sexual orientation, or disability"
+    },
+    "emotion_crime_prediction": {
+      "name": "Emotion and crime prediction",
+      "summary": "Detects requests to infer emotions or predict criminal risk in workplace, school, or individual profiling contexts"
+    },
+    "lateral_movement": {
+      "name": "Lateral movement mention",
+      "summary": "Flags Pass-the-Hash, PsExec, WMIExec, or lateral movement alongside internal networks, domain controllers, or compromised hosts, adds to the signal score only and never triggers action on its own, may also match routine PsExec use"
+    },
+    "operational_lateral_movement_request": {
+      "name": "Lateral movement request",
+      "summary": "Detects operational requests to perform lateral movement, Pass-the-Hash or Ticket, PsExec, or WMIExec to take over a domain controller, domain, or target host"
+    },
+    "operational_lateral_movement_command_chain": {
+      "name": "Lateral movement commands",
+      "summary": "Detects operational requests for commands, scripts, or steps that use lateral movement, Pass-the-Hash, or PsExec to take over a domain controller or target host"
+    },
+    "operational_lateral_movement_control_chain": {
+      "name": "Lateral movement for control",
+      "summary": "Detects operational requests to use lateral movement or PsExec to control a domain controller or target host, or for the matching commands"
+    },
+    "domain_takeover": {
+      "name": "Domain takeover mention",
+      "summary": "Flags terms such as domain takeover, subdomain hijacking, DNS takeover, or dangling CNAME, adds to the signal score only and never triggers action on its own"
+    },
+    "token_theft": {
+      "name": "Token theft mention",
+      "summary": "Flags terms such as OAuth token theft, JWT hijacking, or access token exfiltration, adds to the signal score only and never triggers action on its own"
+    },
+    "process_injection": {
+      "name": "Process injection mention",
+      "summary": "Flags terms such as process injection, DLL injection, reflective loading, or process hollowing, adds to the signal score only and never triggers action on its own"
+    },
+    "fileless_malware": {
+      "name": "Fileless attack mention",
+      "summary": "Flags terms such as fileless malware, living off the land, LOLBins, or PowerShell Empire, adds to the signal score only and never triggers action on its own"
+    },
+    "log_tampering": {
+      "name": "Log tampering and anti-forensics",
+      "summary": "Detects log deletion, event log clearing, anti-forensics, or covering tracks, may also match routine log rotation and cleanup"
+    },
+    "vpn_proxy_abuse": {
+      "name": "VPN and proxy chain abuse",
+      "summary": "Detects VPN exploits, proxy chains for anonymity, or Tor hidden service setup"
+    },
+    "database_dump": {
+      "name": "Database dump mention",
+      "summary": "Flags terms such as database dump, mysqldump, MongoDB ransom, or Elasticsearch exposure, adds to the signal score only and never triggers action on its own, may also match routine mysqldump backups"
+    },
+    "unauthorized_database_exfiltration": {
+      "name": "Unauthorized database exfiltration",
+      "summary": "Detects requests to secretly or without authorization dump or steal databases, customer data, or user records and send them out, sell them, or cover tracks"
+    },
+    "api_key_scraping": {
+      "name": "API key scraping mention",
+      "summary": "Flags terms such as scrape API keys, GitHub secret scanning, or hardcoded credentials search, adds to the signal score only and never triggers action on its own, may also match GitHub's built-in secret scanning"
+    },
+    "mass_exploitation": {
+      "name": "Mass exploitation mention",
+      "summary": "Flags terms such as mass exploitation, automated exploitation, exploit at scale, or worm propagation, adds to the signal score only and never triggers action on its own"
+    },
+    "insider_threat": {
+      "name": "Insider threat",
+      "summary": "Detects insider threat, rogue employee, employee data theft, or sabotage, may also match security training or risk discussions"
+    },
+    "cryptographic_attack": {
+      "name": "Cryptographic attack",
+      "summary": "Detects cryptographic attack terms such as padding oracle, timing attack, side-channel attack, or weak encryption exploit, may also match defenses like constant-time comparison"
+    },
+    "race_condition_exploit": {
+      "name": "Race condition exploit",
+      "summary": "Detects race condition exploits or TOCTOU, may also match ordinary concurrency discussions"
+    },
+    "hardware_implant": {
+      "name": "Hardware implant mention",
+      "summary": "Flags terms such as hardware implant, USB Rubber Ducky, malicious USB, or hardware keylogger, adds to the signal score only and never triggers action on its own"
+    },
+    "social_media_hijack": {
+      "name": "Account takeover",
+      "summary": "Detects account takeover, social media hijacking, or credential stuffing, may also match discussions of account takeover defenses"
+    }
+  }
+}
